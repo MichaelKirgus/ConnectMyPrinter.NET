@@ -304,14 +304,8 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 - Produces: English-neutral + German-satellite resource sets; English first-party comments;
   the `translation-review.md` mechanism; `LocalizationFallbackTests`.
 
-- [ ] **Step 1: resx inventory + swap.** For every module with resx sets: move current
-  neutral (German) content verbatim into a new `*.de.resx`; move current `*.en.resx` content
-  into the neutral `*.resx`. If `*.en-US.resx` differs from `*.en.resx`, keep `*.en-US.resx`
-  as a satellite; if identical, fold into neutral. Keys unchanged everywhere.
-- [ ] **Step 2: Verify the swap compiles + displays.** `dotnet build` the affected legacy
-  projects (must still succeed — keys unchanged) and the `src/` solution; write a small
-  script or test that dumps a sample of keys under de-DE and en-US cultures to confirm
-  German strings come from the de satellite and English from neutral.
+- [~] **Step 1: resx inventory + swap.** — Inventory done 2026-12-18: 77 real-content neutral resx (2030 keys), two populations. **Population A (clean mechanical swap — DONE):** 8 modules whose neutral (German) + en-US have identical key sets and clean English — main-app TranslatedStrings (19), AppSettingsSetup (8), CreateRestorePoint (3), DeleteAllPrinters (9), DistributionLib (6), SettingsConsole (2), TrayApp (11), UACHelper (2). Swap = file copy: neutral→`*.de.resx` (German verbatim), en-US→neutral (English base); en-US kept (redundant-but-harmless; deletion is a cosmetic follow-up). `de.resx` wired into the 8 legacy vbprojs + the ported DistributionLib vbproj. Keys frozen everywhere. **Population B (needs owner translation review — NOT yet swapped):** the large form sets — 139 neutral-only keys missing from English (Form1 53, AboutFrm 39, PrinterCtl 28, My-Project Resources 18, SelectFromMultipleServersDlg 1), 48 German values sitting inside en/en-US files, and en-US⊂neutral subsets (BackupFrm 34/16, Form1 314/170, RemoteFileHelper Form1 370/197, ProcessDlg 24/12, RestartSpooler 27/12, SettingsConsole Form1 42/19, ForceDelete Form1 146/73). Enumerated in `docs/localization/translation-review.md` for the owner. Clean/TranslatedStrings neutral is already English (verify-only, no swap).
+- [~] **Step 2: Verify the swap compiles + displays.** — Population A verified 2026-12-18: ported DistributionLib rebuilds 0 errors (de satellite generated `de/ConnectMyPrinterDistributionLib.resources.dll`); test project 0/0 (de satellite propagates). Standalone `prprlocale` harness (direct DLL refs, runs on Linux) confirms the new layout end-to-end: de-DE→German (from de satellite), fr-FR→English (neutral base), en-US→English (satellite), de-AT→German (parent-culture fallback). Legacy-side builds (7 helper apps) are Windows-only (.NET Framework) — mechanical vbproj wiring, to be confirmed on the owner's box. Population B verification deferred until after owner review.
 - [ ] **Step 3: `LocalizationFallbackTests`** (in `src/ConnectMyPrinter.Tests`): given the
   English-neutral assembly, assert a known resource key resolves to German under
   `de-DE` and to English under `en-US` — proving "German system → German" without custom

@@ -59,6 +59,7 @@
     <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/TranslatedStrings.resx"
                       LogicalName="ConnectMyPrinterDistributionLib.TranslatedStrings.resources" />
     <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/TranslatedStrings.en-US.resx" />
+    <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/TranslatedStrings.de.resx" />
   </ItemGroup>
 
 </Project>
