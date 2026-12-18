@@ -1,6 +1,6 @@
 # ConnectMyPrinter.NET Revival — Design
 
-Date: 2026-12-18 · Status: DRAFT v2 (builder-reviewed; pending owner answers to §10 + approval) · Author: agent (Cmp Dev) for Michael Kirgus
+Date: 2026-12-18 · Status: APPROVED v1.0 — builder-reviewed, owner answers folded in (§10); ready for implementation planning · Author: agent (Cmp Dev) for Michael Kirgus
 
 ## 1. Intent and why
 
@@ -100,6 +100,15 @@ The audience is still enterprise IT. The relive happens in two phases:
 - Modern Fluent UI targeting Windows 11 (approach B above).
 - Enterprise deployment remains the primary audience.
 - Phased scope C: modernized connector first, WPP/migration tooling second.
+- Minimum supported OS: Windows 10+ (2026-12-18).
+- No in-place MSI upgrade from the legacy InstallShield package — uninstall-then-install is
+  the documented migration path (2026-12-18). New UpgradeCode; no legacy state migration.
+- No code signing; the owner builds and publishes release artifacts locally (2026-12-18).
+- Phase A auxiliary-tool scope: port CLI + Outlook + DriverNotifications + Backup; consoles
+  kept as trivial retargets; `MMCSnapIn1` dropped (2026-12-18).
+- Phase B reach: workstation-local only (2026-12-18).
+- Helper EXE names/paths/CLIs: treated as frozen contracts (owner raised no objection to the
+  default — insurance for existing helpdesk scripts).
 
 ### Agent calls (flagged for review in builder check / owner approval)
 - **D1. Target .NET 10 LTS (`net10.0-windows`).** Not .NET 8 — it reached end of support
@@ -115,14 +124,16 @@ The audience is still enterprise IT. The relive happens in two phases:
 - **D5. Installer:** WiX v5 MSI replaces InstallShield LE (`.isproj`, discontinued tech).
   Silent switches preserved (`APPSETTINGSFILE=`, `LOGOFILE=`, `/q /norestart`). Deployment:
   **self-contained** by default (no .NET runtime prerequisite for IT); framework-dependent as
-  an optional build flavor.
+  an optional build flavor. No in-place upgrade from the legacy package (owner decision
+  2026-12-18): new UpgradeCode, uninstall-then-install migration path.
 - **D6.** The old installer's NGEN native-image step is dropped (NGEN deprecated); .NET 10
   ReadyToRun is enabled instead.
 - **D7.** `AppSettings.xml` and `.prpr` formats stay byte-compatible (readers/writers); versioned
   migration only if ever needed.
 - **D8.** Localization reuses existing resx/xlf content; WPF localization plumbing is the
   builder's call.
-- **D9. CI:** GitHub Actions on `windows-latest` — build, test, release artifacts.
+- **D9. CI:** GitHub Actions on `windows-latest` for build/test **validation only**; the owner
+  builds and publishes release artifacts locally, no code signing (owner decision 2026-12-18).
 
 ## 6. Architecture
 
@@ -143,7 +154,8 @@ wherever elevation depends on them.
 - **`ConnectMyPrinter.App`** (WPF, C#, WPF-UI): main window (server search / connect / manage),
   application settings, profile editor, tray. **Rebuilt, not converted** — the 140 MetroFramework
   designer forms are abandoned, not migrated.
-- **Phase B — `ConnectMyPrinter.Readiness`** (C# library + CLI + UI tab):
+- **Phase B — `ConnectMyPrinter.Readiness`** (C# library + CLI + UI tab; scope: workstation-local
+  only — server-hosted connections are reported, never remediated, owner decision):
   - *Inventory:* all queues, drivers, driver-store entries; classify third-party v3/v4 vs
     Microsoft IPP Class Driver / Ready Print.
   - *Readiness:* what enabling WPP would delete on this machine; per-printer IPP/Mopria
@@ -184,6 +196,12 @@ Port libs → WPF app → WiX MSI → CI → dogfood → replace legacy.
 17. Silent install/uninstall (MSI switches)
 18. German + en-US localization
 
+**Auxiliary tools in Phase A scope (owner-confirmed 2026-12-18):**
+- Port: `CLIHelper`, `OutlookHelper`, `DriverNotifications`, `BackupApp`, `BackupPrinter`
+- Retarget as-is: `ManagerConsole`, `SettingsConsole`, `ManagerCoreConsole`
+- Dropped: `MMCSnapIn1` (dead VS template code, not in the solution)
+- Helper EXE names/paths/CLIs stay frozen (elevation + helpdesk-script contracts)
+
 ### Phase B — Migration tooling
 Readiness scanner → report → opt-in remediation; pilot with friendly enterprises before wide release.
 
@@ -210,40 +228,21 @@ Remove legacy WinForms solution, MetroFramework, InstallShield projects; documen
 - Packaging details: ReadyToRun vs single-file publish, self-contained size budget.
 - WPF-UI version pinning and upgrade policy.
 
-## 10. Open questions (owner input needed)
+## 10. Owner answers (resolved 2026-12-18)
 
-Raised by builder review; ranked by how much a wrong answer would distort the plan.
-Defaults are the agent's proposal — confirm or override each.
+Questions raised by builder review; owner answers folded in.
 
-1. **Which auxiliary tools are in Phase A scope?** The parity list (§7) covers the main app,
-   but the repo also ships `CLIHelper`, `ManagerConsole`/`SettingsConsole`/`ManagerCoreConsole`,
-   `OutlookHelper` (used by the main app), `DriverNotifications`, `BackupApp`/`BackupPrinter`.
-   (`MMCSnapIn1` is dead VS template code — not in the solution — and is dropped regardless.)
-   *Which ones do real deployments actually use?*
-   **Default:** port CLI + Outlook + DriverNotifications + Backup; keep the consoles (trivial
-   retargets); drop the snap-in.
-2. **MSI upgrade path:** do existing customers upgrade in place (new WiX package reusing the
-   legacy UpgradeCode) or uninstall-then-install? If in place: must migrate installed
-   `AppSettings.xml`, per-machine registry state (saved printers, tray autostart, spooler-ACL
-   config), and keep `APPSETTINGSFILE=`/`LOGOFILE=` switch semantics identical?
-   **Default:** in-place upgrade, migrate state, identical switches.
-3. **Minimum supported OS:** does the user base still include anything below Windows 10 /
-   Server 2016? (.NET 10 requires Win10+; the legacy app ran on .NET FW 4.8, Win7 SP1+.)
-   **Default:** Win10 1607+ only.
-4. **Code signing:** the repo ships `signtool.exe` and eight `Michael_Kirgus_Anwendungsentwicklung.p12`
-   files — who signs the new MSI/helper EXEs (existing cert offline? Azure Trusted Signing?),
-   and do target fleets enforce WDAC/SmartAppControl blocking unsigned binaries?
-   **Default:** CI builds unsigned artifacts; owner signs releases offline with the existing cert.
-5. **Phase B reach:** workstation-local only, or print-server-side too? (Server-hosted queue
-   remediation is a server-side operation: republishing shares, server driver policy.)
-   **Default:** workstation-local first, with client-side *reporting* of server-hosted
-   connections (WMI shows queue server + driver); server-side tooling as a later phase.
-6. **Helper EXE external consumers:** do customer scripts/GPOs/helpdesk tooling invoke the
-   elevation/ACL/force-delete helpers directly? If yes, names, paths, and install locations are
-   frozen contracts too, and the new MSI must install them at legacy locations during transition.
-   **Default:** assume frozen (cheap insurance for existing helpdesk scripts).
-7. **Test/pilot infrastructure:** is there a Windows print-server VM, a 24H2/WPP-enabled test
-   machine, and named pilot customers — or must the builder stand them up? (The implementing
-   agent runs on Linux and cannot exercise WPF/printer code locally; integration testing needs
-   a Windows box.)
-   **Default:** owner provides/procures a Windows test box; pilot customers TBD.
+1. **Which auxiliary tools are in Phase A scope?** → **Default accepted:** port CLI + Outlook
+   + DriverNotifications + Backup; keep the consoles (trivial retargets); drop `MMCSnapIn1`
+   (dead VS template code, not in the solution).
+2. **MSI upgrade path:** → **No in-place upgrade needed.** Uninstall-then-install is the
+   documented migration path. New UpgradeCode; no legacy state migration required.
+3. **Minimum supported OS:** → **Windows 10+** (exact build floor to be confirmed against the
+   .NET 10 support policy during Phase A setup).
+4. **Code signing:** → **None.** The owner builds and publishes release artifacts locally.
+5. **Phase B reach:** → **Workstation-local only.** Server-hosted connections may be reported,
+   not remediated; server-side tooling is out of scope.
+6. **Helper EXE external consumers:** → no objection raised; **default applied:** helper
+   names/paths/CLIs treated as frozen contracts.
+7. **Test/pilot infrastructure:** → the owner will provide/procure a Windows test box later;
+   Phase A development proceeds with unit tests + local builds until it arrives.
