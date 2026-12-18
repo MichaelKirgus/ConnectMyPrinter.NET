@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compat port of the vendored MetroFramework 1.2.0.3 (MIT, Sven Walter).
+       Scope decision (design doc §UI): the MetroFramework WinForms UI is DROPPED in
+       the WPF rebuild; only MetroFramework.MetroColorStyle survives, because the data
+       layer (AppSettingsClass properties) is typed with it and AppSettings.xml
+       serializes those enum values. The REAL vendored source file is linked
+       read-only (MetroFramework/MetroFramework/MetroColorStyle.cs); the assembly
+       name stays MetroFramework so the type identity matches the legacy binding. -->
+  <PropertyGroup>
+    <RootNamespace>MetroFramework</RootNamespace>
+    <AssemblyName>MetroFramework</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../MetroFramework/MetroFramework/MetroColorStyle.cs"
+             Link="legacy/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

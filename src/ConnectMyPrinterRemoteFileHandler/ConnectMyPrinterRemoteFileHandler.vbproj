@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterRemoteFileHandler.
+       Sources are LINKED read-only from the repo-root legacy tree; that tree stays
+       buildable by the legacy solution until Phase C. AssemblyName / RootNamespace
+       are frozen (owner contract: helper + downstream bindings).
+       No My.* usage and no WinForms/WPF/Printing usage in the sources (verified by
+       census 2026-12-18) — the simplest of the Tier-2 libs; the legacy
+       System.Drawing reference is unused by the sources and is not carried over. -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterRemoteFileHandler</RootNamespace>
+    <AssemblyName>ConnectMyPrinterRemoteFileHandler</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterRemoteFileHandler/**/*.vb"
+             Exclude="../../ConnectMyPrinterRemoteFileHandler/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterRemoteFileHandler/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterRemoteFileHandler.Resources.resources" />
+  </ItemGroup>
+
+</Project>

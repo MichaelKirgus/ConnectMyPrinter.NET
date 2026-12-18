@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterAppSettingsHandler.
+       Sources are LINKED read-only from the repo-root legacy tree; that tree stays
+       buildable by the legacy solution until Phase C. AssemblyName / RootNamespace
+       are frozen (owner contract: helper + downstream bindings). -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterAppSettingsHandler</RootNamespace>
+    <AssemblyName>ConnectMyPrinterAppSettingsHandler</AssemblyName>
+    <!-- AppSettingsClass.vb uses System.Windows.Forms.AutoScaleMode
+         (Property MainWindowAutoScaleMode). -->
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Legacy graph: EnumerationLib (PrintServerItem) + DriverNotifications
+         (List(Of DriverNotifications)) + MetroFramework (MetroColorStyle-typed
+         properties; enum-only compat port, see src/MetroFramework). -->
+    <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterDriverNotifications/ConnectMyPrinterDriverNotifications.vbproj" />
+    <ProjectReference Include="../MetroFramework/MetroFramework.csproj" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterAppSettingsHandler/**/*.vb"
+             Exclude="../../ConnectMyPrinterAppSettingsHandler/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- MyShim.vb (SDK-style port shim reproducing the My.* members this project's
+         legacy sources call — the old project system synthesized the My namespace at
+         build time; SDK-style VB does not) is compiled via the SDK default glob. -->
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterAppSettingsHandler/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterAppSettingsHandler.Resources.resources" />
+  </ItemGroup>
+
+</Project>

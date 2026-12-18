@@ -14,6 +14,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+    <!-- Golden-file compatibility tests (Task 3, Review Focus #1) -->
+    <ProjectReference Include="../ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj" />
   </ItemGroup>
 
 </Project>

@@ -156,10 +156,11 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 ### Task 3: Port Tier-2 + golden-file `AppSettings.xml` compatibility tests
 
 **Files:**
-- Create: `src/ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj` (depends on EnumerationLib)
-- Create: `src/ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj` (depends on EnumerationLib)
-- Create: `src/ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj` (depends on EnumerationLib + DriverNotifications)
-- Create: `src/ConnectMyPrinter.Tests/AppSettingsGoldenFileTests.cs`
+- Create: `src/ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj` (depends on EnumerationLib) + `MyShim.vb`
+- Create: `src/ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj` (depends on EnumerationLib; no shim — zero My.* in sources, verified)
+- Create: `src/ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj` (depends on EnumerationLib + DriverNotifications + MetroFramework) + `MyShim.vb`
+- Create: `src/MetroFramework/MetroFramework.csproj` (enum-only compat port — see findings)
+- Create: `src/ConnectMyPrinter.Tests/AppSettingsGoldenFileTests.cs` + `WmiSmokeTests.cs`; modify `ConnectMyPrinter.Tests.csproj` (add AppSettingsHandler reference)
 - Fixture (read-only): `ConnectMyPrinter.NET/AppSettings.xml` (legacy, 2021)
 
 **Interfaces:**
@@ -169,10 +170,33 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 - [ ] **Step 1: Create the 3 `.vbproj` files** per pattern, with ProjectReferences to their legacy-graph dependencies (mapped to the new `src/` projects).
 - [ ] **Step 2: Build** all 3; fix per Task 1 rule.
 - [ ] **Step 3: Write the failing test** `AppSettingsGoldenFileTests.LoadsLegacySettingsFile()` — loads `ConnectMyPrinter.NET/AppSettings.xml` through the ported `AppSettingsClass`/`MUISettingsHandler` public API and asserts the values match what the legacy parser produces for that file. Determine expected values by reading the legacy XML + legacy parser code (e.g. print-server list, priorities, flags) — the test hard-codes them from the legacy semantics, not from the new code's output.
-- [ ] **Step 4: Run it** — `dotnet test src/ConnectMyPrinter.Tests --filter AppSettingsGoldenFileTests` — Expected: PASS (if FAIL, the port diverged from legacy behavior — investigate before proceeding; this is Review Focus #1).
-- [ ] **Step 5: OS-guarded WMI smoke test** — one test in `ConnectMyPrinter.Tests` calling a harmless EnumerationLib WMI function, wrapped in an OS check (`OperatingSystem.IsWindows()` guard / xunit conditional): on Linux it skips, on Windows it must not throw. Marked `[Trait("Category","Integration")]` so CI can filter it.
-- [ ] **Step 6: Frozen-API check + full `dotnet test` green.**
-- [ ] **Step 7: Commit** — `git add src/ && git commit -m "port: Tier-2 libs + AppSettings golden-file compatibility test"`
+- [ ] **Step 4: Verify** — `dotnet test` cannot run on Linux (third application of the Task 1 test-gate ruling: `AppSettingsClass.MainWindowAutoScaleMode` is `System.Windows.Forms.AutoScaleMode`, so the ported model needs the WindowsDesktop runtime, which does not exist on Linux). Linux gate = clean build + the MLC structural check below; the golden test runs on the owner's Windows machine. If it FAILs there, the port diverged from legacy behavior — investigate before proceeding; this is Review Focus #1.
+- [x] **Step 4a (Linux substitute, done 2026-12-18): MLC structural check** — every fixture element must map to a public member of the ported model (XmlSerializer silently DROPS unknown elements, so a missing member = silent data loss). `cache/scratch/goldenstruct` (MLC + XDocument, metadata-only): **PASS — 116/116 top-level elements + nested PrintServerItem/DriverNotifications collections, types consistent.**
+- [ ] **Step 5: OS-guarded WMI smoke test** — done: `WmiSmokeTests.GetLocalPrinterDriversFromWMI_DoesNotThrow_OnWindows` (read-only WMI query, `OperatingSystem.IsWindows()` guard, `[Trait("Category","Integration")]`).
+- [ ] **Step 6: Frozen-API check** — done: 4/4 PASS (PrinterManageLib 4 types; RemoteFileHandler 8 incl. nested ActionEnum; AppSettingsHandler 4 incl. 2 nested enums; MetroFramework MetroColorStyle; assembly names frozen, v1.0.0.0; Friend shims excluded). Full `dotnet test` green deferred to the Windows machine.
+- [ ] **Step 7: Commit** — stage explicitly by path (owner git hygiene); commit `port: Tier-2 libs + AppSettings golden-file compatibility test` with the findings below in the body.
+
+**Pattern findings (Task 3, 2026-12-18) — apply to Tasks 4–6:**
+- **MetroFramework compat port**: `AppSettingsClass` carries 5 `MetroFramework.MetroColorStyle`-typed
+  properties and AppSettings.xml serializes those enum values, so `src/MetroFramework/MetroFramework.csproj`
+  links the REAL vendored `MetroFramework/MetroFramework/MetroColorStyle.cs` (MIT) with AssemblyName
+  frozen as `MetroFramework`. Scope = the enum only (the WinForms UI is dropped per design). If a later
+  task needs more MetroFramework types, extend this project — do NOT reference the legacy DLL.
+- **Legacy data classes use bare public VB FIELDS** (e.g. `PrintServerItem.vb`:
+  `Public PrintServerName As String = ""`), not properties. XmlSerializer treats them identically;
+  any reflection-based check (golden struct, frozen-API member audits) must accept properties OR fields.
+- **UseWPF alone selects System.Printing** (PrinterManageLib): the WPF profile carries
+  `System.Printing.dll` (FrameworkList.xml `Profile="WPF"`); with no WinForms usage in the sources,
+  `UseWindowsForms` is not needed. Conversely `AppSettingsHandler` needs `UseWindowsForms`
+  (`AutoScaleMode` property). Check per project — do not blanket-apply.
+- **Shims added this task**: PrinterManageLib — `My.Computer.Name`, `Registry.CurrentUser/.LocalMachine`,
+  `FileSystem.DeleteFile`, `FileSystem.WriteAllText(fileName, contents, append, encoding)` (4-arg
+  overload — maps to File.WriteAllText/AppendAllText); AppSettingsHandler —
+  `FileSystem.SpecialDirectories.AllUsersApplicationData` → `SpecialFolder.CommonApplicationData`,
+  `.CurrentUserApplicationData` → `SpecialFolder.ApplicationData`. RemoteFileHandler: none needed.
+- **Golden load path**: `Form1.LoadSettings` (ConnectMyPrinter.NET/Form1.vb:513) =
+  `XmlSerializer(AppSettingsClass)` over a StreamReader; the test mirrors it and adds a
+  load→save→load round-trip. The fixture root `<AppSettingsClass>` matches the model name.
 
 ---
 
