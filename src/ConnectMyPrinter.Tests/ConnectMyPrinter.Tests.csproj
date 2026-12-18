@@ -16,6 +16,10 @@
     <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
     <!-- Golden-file compatibility tests (Task 3, Review Focus #1) -->
     <ProjectReference Include="../ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj" />
+    <!-- .prpr round-trip + locale coverage (Task 6, Review Focus #2/#4) -->
+    <ProjectReference Include="../ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterDistributionLib/ConnectMyPrinterDistributionLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterLanguageHelper/ConnectMyPrinterLanguageHelper.vbproj" />
   </ItemGroup>
 
 </Project>
