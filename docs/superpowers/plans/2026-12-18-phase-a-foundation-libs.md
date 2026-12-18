@@ -1,0 +1,277 @@
+# Phase A Foundation — Business Library Port Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Port all ConnectMyPrinter business libraries from .NET Framework 4.8 (old-style VB projects) to .NET 10 LTS (SDK-style projects) with a green, frozen-API test suite — the foundation every later Phase A plan (WPF app, aux tools, installer) builds on.
+
+**Architecture:** The legacy solution stays untouched in the repo root. New SDK-style projects live under `src/` and **link** the legacy `.vb` source files (single source of truth until Phase C removes the legacy solution). Porting changes the project system, not the code: `My Project` folders are kept, only `AssemblyInfo.vb` is excluded. Golden-file tests prove the byte-compatibility requirement against the real `AppSettings.xml` shipped in the repo.
+
+**Tech Stack:** .NET 10 LTS (`net10.0-windows`), VB.NET (ported libs, API frozen), C# (new test code), xUnit, `System.Management` NuGet for WMI.
+
+**Spec:** `docs/superpowers/specs/2026-12-18-connectmyprinter-relive-design.md` (APPROVED v1.0)
+
+## Global Constraints
+
+- Target framework: `net10.0-windows` for every ported project (.NET 10 LTS; NOT .NET 8 — EOL Nov 2026).
+- **Frozen public API:** namespaces, public type names, and public member signatures of every ported library stay byte-identical to the legacy projects. The WPF app, CLI, and helper EXEs (later plans) consume them by name.
+- **Byte-compatible formats:** `AppSettings.xml` and `.prpr` profile files must parse/emit exactly as the legacy code does (spec §5 D7, anti-goals §2).
+- Helper EXE names/paths/CLIs are frozen contracts (spec §10.6) — not touched by this plan, but no ported lib may change the strings they rely on.
+- Localization: **English-neutral resx base + German satellite** (owner decision 2026-12-18).
+  German-locale systems get German automatically via standard .NET satellite fallback;
+  `LanguageHelper` remains as an explicit override. First-party code comments in English
+  (vendored `MetroFramework/`, dead `MMCSnapIn1/`, and git history are OUT of scope). The
+  dormant `TranslatedStrings`/xlf pipeline (2 usages) is consolidated into the standard
+  per-module resx mechanism in Task 7. Any translation the implementer is unsure about goes
+  to `docs/localization/translation-review.md` for owner confirmation — never guessed
+  silently.
+- Windows 10+ only; WMI/registry/spooler code is Windows-only by nature.
+- **Commits:** the standing owner rule applies — no commit without explicit owner authorization. The commit steps below are executed only once the owner has authorized this plan's execution.
+- Legacy solution in repo root is NEVER modified by this plan (spec: legacy stays until Phase A ships).
+- Test framework: xUnit (C# test project). WMI/registry/spooler-dependent tests are OS-guarded (skipped on non-Windows, run on the owner's Windows box).
+- Environment split: library port + unit tests build and run on the agent's Linux dev box (`net10.0-windows` TFM builds fine on Linux; guarded tests skip). WPF app, MSI, and integration tests require a Windows machine (owner provides later — spec §10.7).
+
+## Review Focus
+
+Failure modes the spec implies that no single task's happy-path test would catch:
+
+1. **Real-world `AppSettings.xml` from existing customers** — the golden file is the repo's `ConnectMyPrinter.NET/AppSettings.xml` (8.7 KB, shipped 2021); parsing it must yield the same server/priority/settings values the legacy parser produced. → Pinned by Task 3 tests.
+2. **`.prpr` round-trip fidelity** — profiles deployed via UNC in enterprises must survive serialize→deserialize with identical values (spec D7). → Pinned by Task 6 tests.
+3. **Error-swallowing behavior preservation** — legacy WMI code returns empty lists on `ManagementException`/generic exceptions (e.g. `EnumeratePrinters.vb`); the port must NOT turn these into throws or the UI behavior changes. → Pinned by Task 2 API/behavior checks.
+4. **Locale side effects** — `LanguageHelper`/`TranslatedStrings` lookup under de vs en-US must behave identically on the Linux dev box and on Windows (culture-sensitive formatting in report/serializer output). → Pinned by Task 6 tests.
+5. **Silent API drift** — a renamed or dropped public member breaks downstream consumers (CLI, WPF app) only at their build time, far from the port. → Pinned by Task 1's API-diff check, repeated per library task.
+
+---
+
+### Task 1: Scaffolding + port pattern proven on `EnumerationLib`
+
+**Files:**
+- Create: `src/Directory.Build.props`
+- Create: `src/ConnectMyPrinter.sln`
+- Create: `src/ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj`
+- Create: `src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj`
+- Link (read-only, never edit): `ConnectMyPrinterEnumerationLib/**/*.vb` from repo root
+
+**Interfaces:**
+- Consumes: nothing (first task).
+- Produces: the build pattern every later task copies — SDK-style `.vbproj` at `src/<Name>/<Name>.vbproj` linking `../<Name>/**/*.vb`; `Directory.Build.props` with `net10.0-windows` + common VB options; empty xUnit test project `ConnectMyPrinter.Tests` that references ported libs. Project folder/file names mirror the legacy project names exactly (no dots); only the NEW test project uses the dotted `ConnectMyPrinter.Tests` convention.
+
+- [ ] **Step 1: Verify/install the .NET 10 SDK on the dev box**
+
+Run: `dotnet --list-sdks`
+Expected: an 10.x SDK present; if not, install via the official `dotnet-install.sh` script (channel 10.0) and re-run until it lists.
+
+- [ ] **Step 2: Create `src/Directory.Build.props`**
+
+Content pins: `<TargetFramework>net10.0-windows</TargetFramework>`, VB `OptionStrict`/`OptionExplicit` matching the legacy `ConnectMyPrinterEnumerationLib.vbproj` settings (read them from the legacy file — do not guess), `<GenerateAssemblyInfo>true</GenerateAssemblyInfo>`, and repo-wide `<Deterministic>true</Deterministic>`.
+
+- [ ] **Step 3: Create `src/ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj`**
+
+SDK-style VB project. Link every `.vb` file under legacy `ConnectMyPrinterEnumerationLib/` EXCEPT `My Project/AssemblyInfo.vb` and `My Project/Settings.settings`-generated design-time junk if it breaks the build. KEEP the `My Project/` designer files and `.resx`/`.xlf` (spec decision: `My.*` call sites are not rewritten). Add `PackageReference` for `System.Management` (version: current stable at implementation time). RootNamespace and AssemblyName identical to legacy: `ConnectMyPrinterEnumerationLib`.
+
+- [ ] **Step 4: Build it**
+
+Run: `dotnet build src/ConnectMyPrinter.EnumerationLib/ConnectMyPrinter.EnumerationLib.vbproj`
+Expected: BUILD SUCCEEDS on Linux. If `My Project` files break the SDK build, fix by keeping them as `EmbeddedResource`/`Compile` includes per the legacy project's own wiring — do NOT delete My.* call sites.
+
+- [ ] **Step 5: Freeze-API check (Review Focus #5)**
+
+Run a diff of public surface: extract `Public (Class|Module|Structure|Enum|Sub|Function|Property)` declarations from legacy `ConnectMyPrinterEnumerationLib/**/*.vb` and confirm the built assembly exports the same public types (use `ildasm`-free approach: `dotnet build` + grep comparison of public declarations in source, since sources are linked — the check is that the link set missed no file with public types).
+Expected: every legacy file containing public types is in the new project's compile set.
+
+- [ ] **Step 6: Create `src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj` + solution**
+
+xUnit C# project referencing `ConnectMyPrinter.EnumerationLib`; add both to `src/ConnectMyPrinter.sln`. One trivial passing test (`Assert.True(true)`) to prove the harness.
+
+Run: `dotnet test src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj`
+Expected: 1 test passes on Linux.
+
+- [ ] **Step 7: Commit** (after owner authorization)
+
+```bash
+git add src/
+git commit -m "build: scaffold .NET 10 solution and port EnumerationLib (pattern proof)"
+```
+
+---
+
+### Task 2: Port Tier-1 leaf libraries
+
+Libraries with no intra-solution dependencies (from the legacy ProjectReference graph):
+
+| Project | Legacy source dir | Notes |
+|---|---|---|
+| `ConnectMyPrinterLog` | `ConnectMyPrinterLog/` | `Logging.vb` |
+| `ConnectMyPrinterLanguageHelper` | `ConnectMyPrinterLanguageHelper/` | `LanguageApplyHelper.vb` |
+| `ConnectMyPrinterUserListLib` | `ConnectMyPrinterUserListLib/` | `UserListClass.vb` |
+| `ConnectMyPrinterACLHelperLib` | `ConnectMyPrinterACLHelperLib/` | `HelperFunctions.vb` |
+| `ConnectMyPrinterElevationLib` | `ConnectMyPrinterElevationLib/` | `ElevationHelper.vb` — frozen helper-contract strings live here; do not alter string literals |
+| `ConnectMyPrinterSystemRestorePointLib` | `ConnectMyPrinterSystemRestorePointLib/` | `CreateRestorePointClass.vb` |
+| `ConnectMyPrinterDriverPackagesLib` | `ConnectMyPrinterDriverPackagesLib/` | `ManageDriverPackages.vb`, `DriverPackageItem.vb` |
+| `ConnectMyPrinterForceDeleteManageLib` | `ConnectMyPrinterForceDeleteManageLib/` | `ForcePrinterDelete.vb` |
+| `ConnectMyPrinterDriverNotifications` | `ConnectMyPrinterDriverNotifications/` | `CheckDriverNotifications.vb`, `DriverNotifications.vb` — needed by AppSettingsHandler (Task 3) |
+
+**Files:**
+- Create: `src/<Name>/<Name>.vbproj` × 9 (exact same pattern as Task 1 Step 3)
+- Modify: `src/ConnectMyPrinter.sln` (add all 9)
+
+**Interfaces:**
+- Consumes: Task 1 build pattern.
+- Produces: the 9 assemblies above, API-frozen, referenced by Tasks 3–5.
+
+- [ ] **Step 1: Create the 9 `.vbproj` files** per the Task 1 pattern (link legacy sources, exclude only `AssemblyInfo.vb`, keep `My Project` + resources, identical AssemblyName/RootNamespace).
+- [ ] **Step 2: Build each; fix per the Task 1 Step 4 rule** (never edit linked legacy sources; if a file genuinely cannot compile under `net10.0-windows`, stop and report — do not silently patch).
+- [ ] **Step 3: Frozen-API check per library** (Task 1 Step 5 method).
+- [ ] **Step 4: Behavior-preservation spot check** (Review Focus #3): for `EnumeratePrinters`-style error paths in these libs, confirm the linked sources still contain the legacy `Catch ... Return New List(...)` patterns — i.e. the port added no new throw sites. Grep check, documented in the commit message.
+- [ ] **Step 5: Run the test project** — `dotnet test src/ConnectMyPrinter.Tests` — still green.
+- [ ] **Step 6: Commit** — `git add src/ && git commit -m "port: Tier-1 leaf libraries to .NET 10"`
+
+---
+
+### Task 3: Port Tier-2 + golden-file `AppSettings.xml` compatibility tests
+
+**Files:**
+- Create: `src/ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj` (depends on EnumerationLib)
+- Create: `src/ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj` (depends on EnumerationLib)
+- Create: `src/ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj` (depends on EnumerationLib + DriverNotifications)
+- Create: `src/ConnectMyPrinter.Tests/AppSettingsGoldenFileTests.cs`
+- Fixture (read-only): `ConnectMyPrinter.NET/AppSettings.xml` (legacy, 2021)
+
+**Interfaces:**
+- Consumes: Tier-1 assemblies (Task 2), `System.Management`.
+- Produces: `ConnectMyPrinterPrinterManageLib`, `ConnectMyPrinterRemoteFileHandler`, `ConnectMyPrinterAppSettingsHandler` (API-frozen) + the golden-file test pattern later tasks reuse.
+
+- [ ] **Step 1: Create the 3 `.vbproj` files** per pattern, with ProjectReferences to their legacy-graph dependencies (mapped to the new `src/` projects).
+- [ ] **Step 2: Build** all 3; fix per Task 1 rule.
+- [ ] **Step 3: Write the failing test** `AppSettingsGoldenFileTests.LoadsLegacySettingsFile()` — loads `ConnectMyPrinter.NET/AppSettings.xml` through the ported `AppSettingsClass`/`MUISettingsHandler` public API and asserts the values match what the legacy parser produces for that file. Determine expected values by reading the legacy XML + legacy parser code (e.g. print-server list, priorities, flags) — the test hard-codes them from the legacy semantics, not from the new code's output.
+- [ ] **Step 4: Run it** — `dotnet test src/ConnectMyPrinter.Tests --filter AppSettingsGoldenFileTests` — Expected: PASS (if FAIL, the port diverged from legacy behavior — investigate before proceeding; this is Review Focus #1).
+- [ ] **Step 5: OS-guarded WMI smoke test** — one test in `ConnectMyPrinter.Tests` calling a harmless EnumerationLib WMI function, wrapped in an OS check (`OperatingSystem.IsWindows()` guard / xunit conditional): on Linux it skips, on Windows it must not throw. Marked `[Trait("Category","Integration")]` so CI can filter it.
+- [ ] **Step 6: Frozen-API check + full `dotnet test` green.**
+- [ ] **Step 7: Commit** — `git add src/ && git commit -m "port: Tier-2 libs + AppSettings golden-file compatibility test"`
+
+---
+
+### Task 4: Port Tier-3 libraries
+
+| Project | Depends on (new) | Legacy source dir |
+|---|---|---|
+| `ConnectMyPrinterForceDeleteLib` | AppSettingsHandler, ForceDeleteManageLib, PrinterManageLib, SystemRestorePointLib, UserListLib | `ConnectMyPrinterForceDeleteLib/` |
+| `ConnectMyPrinterRegistryHandler` | ForceDeleteLib, UserListLib | `ConnectMyPrinterRegistryHandler/` |
+| `ConnectMyPrinterDistributionLib` | AppSettingsHandler, LanguageHelper, RemoteFileHandler | `ConnectMyPrinterDistributionLib/` |
+| `ConnectMyPrinterMigrationHelper` | DriverPackagesLib, EnumerationLib, ForceDeleteManageLib, PrinterManageLib, RemoteFileHandler | `ConnectMyPrinterMigrationHelper/` |
+
+**Files:** Create `src/<Name>/<Name>.vbproj` × 4; modify `src/ConnectMyPrinter.sln`.
+
+**Interfaces:**
+- Consumes: Tasks 2–3 assemblies.
+- Produces: the 4 assemblies, API-frozen.
+
+- [ ] **Step 1: Create the 4 `.vbproj` files** with the dependency mapping above (legacy `ProjectReference` paths → new `src/` projects).
+- [ ] **Step 2: Build; fix per Task 1 rule. `DistributionLib` carries `TranslatedStrings.resx` + `.xlf` — wire as EmbeddedResource per legacy wiring.**
+- [ ] **Step 3: Frozen-API check per library; full `dotnet test` green.**
+- [ ] **Step 4: Commit** — `git add src/ && git commit -m "port: Tier-3 libs (ForceDelete, Registry, Distribution, Migration)"`
+
+---
+
+### Task 5: `ReportingLib` decoupling
+
+`ConnectMyPrinterReportingLib` has a reverse dependency on the legacy WinForms main app (`ConnectMyPrinter.NET.vbproj`) — it cannot be linked as-is.
+
+**Files:**
+- Create: `src/ConnectMyPrinterReportingLib/ConnectMyPrinterReportingLib.vbproj`
+- Modify: `src/ConnectMyPrinterReportingLib/` — only if decoupling requires moving a type OUT of the main app into a lib (preferred: move the type to the lib the main app also used; if a type must be duplicated, duplicate into the lib and mark for Phase C cleanup).
+
+**Interfaces:**
+- Consumes: AppSettingsHandler, EnumerationLib, RemoteFileHandler (Task 3).
+- Produces: `ConnectMyPrinterReportingLib` (API-frozen) with NO reference to any WinForms project.
+
+- [ ] **Step 1: Identify exactly which symbols ReportingLib uses from `ConnectMyPrinter.NET.vbproj`** (grep the legacy sources for types defined in the main app).
+- [ ] **Step 2: Move/copy those symbols into the appropriate ported lib** (pure logic → `ConnectMyPrinterLog` or a new `ConnectMyPrinterCore` lib if needed; keep public API of ReportingLib unchanged).
+- [ ] **Step 3: Create the `.vbproj`, build, frozen-API check, `dotnet test` green.**
+- [ ] **Step 4: Commit** — `git add src/ && git commit -m "port: ReportingLib decoupled from WinForms main app"`
+
+---
+
+### Task 6: `.prpr` round-trip + locale tests; environment documentation
+
+**Files:**
+- Create: `src/ConnectMyPrinter.Tests/RemoteFileSerializerTests.cs`
+- Create: `src/ConnectMyPrinter.Tests/LocaleBehaviorTests.cs`
+- Create: `src/README.md`
+
+**Interfaces:**
+- Consumes: `ConnectMyPrinterRemoteFileHandler` (Task 3).
+- Produces: compatibility + locale test coverage (Review Focus #2, #4); the dev-box environment doc.
+
+- [ ] **Step 1: Write `RemoteFileSerializerTests.RoundTrip_PreservesAllValues()`** — build a `RemoteFile`-family object graph in code (connect items, disconnect items, enums per `RemoteFileActionsEnums.vb`), serialize via the ported serializer, deserialize, assert value-by-value equality. Also assert the serialized XML schema (element/attribute names) matches the legacy serializer output shape (the legacy code defines it — read `RemoteFileSerializer.vb`).
+- [ ] **Step 2: Write `LocaleBehaviorTests`** — exercise `LanguageApplyHelper`/`TranslatedStrings` lookup under `de-DE` and `en-US` cultures on the current OS; assert the German string is returned for de and the English for en-US (values read from the legacy resx files).
+- [ ] **Step 3: Run** `dotnet test src/ConnectMyPrinter.Tests` — Expected: all green on Linux (guarded tests skipped).
+- [ ] **Step 4: Write `src/README.md`** — how to build/test on Linux vs Windows, the OS-guard convention, and the note that integration tests run on the owner's Windows box (spec §10.7).
+- [ ] **Step 5: Commit** — `git add src/ && git commit -m "test: .prpr round-trip + locale coverage; dev env docs"`
+
+---
+
+### Task 7: Localization migration — English-neutral base + German satellite + English comments
+
+**Files:**
+- Modify: all first-party `*.resx` — content swap neutral↔de (keys unchanged)
+- Create: `*.de.resx` satellites for each migrated module
+- Modify: first-party `*.vb`/`*.cs` comments (German → English)
+- Modify: user-visible hardcoded-string sites → resx entries:
+  `ConnectMyPrinter.NET/SavedPrinterCtl.vb` (~line 125, confirmation dialog),
+  `ConnectMyPrinterForceDeleteLib/DeleteClass.vb` (restore-point default
+  "Erzwungenes Löschen eines Druckers"), `ConnectMyPrinterACLHelper/Module1.vb` (console help);
+  log-message literals → English
+- Create: `docs/localization/translation-review.md`
+- OUT of scope: `MetroFramework/` (vendored), `MMCSnapIn1/` (dead), git history/commit
+  messages, resx KEY names (keys are frozen; only culture content moves)
+
+**Interfaces:**
+- Consumes: nothing from Tasks 1–6 (edits legacy sources; linked projects pick changes up
+  on rebuild). May run before or after Tasks 2–6; MUST be complete before Task 8.
+- Produces: English-neutral + German-satellite resource sets; English first-party comments;
+  the `translation-review.md` mechanism; `LocalizationFallbackTests`.
+
+- [ ] **Step 1: resx inventory + swap.** For every module with resx sets: move current
+  neutral (German) content verbatim into a new `*.de.resx`; move current `*.en.resx` content
+  into the neutral `*.resx`. If `*.en-US.resx` differs from `*.en.resx`, keep `*.en-US.resx`
+  as a satellite; if identical, fold into neutral. Keys unchanged everywhere.
+- [ ] **Step 2: Verify the swap compiles + displays.** `dotnet build` the affected legacy
+  projects (must still succeed — keys unchanged) and the `src/` solution; write a small
+  script or test that dumps a sample of keys under de-DE and en-US cultures to confirm
+  German strings come from the de satellite and English from neutral.
+- [ ] **Step 3: `LocalizationFallbackTests`** (in `src/ConnectMyPrinter.Tests`): given the
+  English-neutral assembly, assert a known resource key resolves to German under
+  `de-DE` and to English under `en-US` — proving "German system → German" without custom
+  detection code. Runs on any OS (culture lookup is data, not OS).
+- [ ] **Step 4: Consolidate `TranslatedStrings`.** Move the 2 usage sites onto the standard
+  per-module mechanism; delete `TranslatedStrings.*` + `MultilingualResources`/xlf files;
+  their German translations land in the new `*.de.resx` sets.
+- [ ] **Step 5: Extract user-visible hardcoded strings** (3 sites listed above) into resx
+  entries (English neutral + German satellite); sweep for others via
+  `grep -rn '\.Text = \|\.Show(\|WriteLine(' --include=*.vb` outside resx-backed paths.
+  Log-message literals → English (developer-facing; literals acceptable).
+- [ ] **Step 6: Comment sweep** — German → English in first-party `*.vb`/`*.cs` comments.
+  Uncertain translations: place file, line, original, and candidate translation into
+  `docs/localization/translation-review.md` for owner confirmation; apply owner corrections
+  before the task is marked done. Never guess silently (owner instruction 2026-12-18).
+- [ ] **Step 7: Full rebuild + tests** — legacy solution projects still build; `src/`
+  solution builds; `dotnet test` green (incl. new `LocalizationFallbackTests`).
+- [ ] **Step 8: Commit** (after owner authorization) — `git add -u && git add docs/localization/ && git commit -m "localization: English-neutral resx base + German satellites; English comments (first-party)"`
+
+---
+
+### Task 8: Whole-branch verification
+
+- [ ] **Step 1: Clean build of the full solution** — `dotnet build src/ConnectMyPrinter.sln -c Release` — Expected: 0 errors, 0 warnings-as-errors violations.
+- [ ] **Step 2: Full test run** — `dotnet test src/ConnectMyPrinter.sln -c Release` — Expected: green on Linux (integration tests skipped); on the owner's Windows box (when available): integration category runs too.
+- [ ] **Step 3: Legacy untouched check** — `git status` shows no modifications outside `src/` and `docs/`; `git diff master --stat -- . ':!src' ':!docs'` is empty.
+- [ ] **Step 4: Report to owner** — summary of what was ported, test counts, and what remains for the next plans.
+
+---
+
+## Subsequent plans (not covered here — written when this plan lands)
+
+1. **Phase A — WPF app:** `ConnectMyPrinter.App` (C#, WPF-UI 4.x): main window (server search/connect/manage), settings, profile editor, tray (`WPF-UI.Tray`), localization plumbing, the 18-point parity checklist (spec §7).
+2. **Phase A — Aux tools & helper EXEs:** rewire `CLIHelper` off the old main app onto the ported libs (+ new core), port Outlook/DriverNotifications consumers, retarget consoles, freeze helper EXE names/paths/CLIs.
+3. **Phase A — Installer & CI:** WiX v5 MSI (new UpgradeCode, silent switches `APPSETTINGSFILE=`/`LOGOFILE=`, self-contained, ReadyToRun), GitHub Actions validation workflow (spec D5/D9, §10.2/§10.4).
+4. **Phase B — WPP readiness:** `ConnectMyPrinter.Readiness` (workstation-local only, spec §10.5): inventory, readiness assessment, opt-in remediation, driver-store audit, reports.
