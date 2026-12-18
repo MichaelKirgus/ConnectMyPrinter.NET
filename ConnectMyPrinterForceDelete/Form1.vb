@@ -23,21 +23,21 @@ Public Class Form1
     Public ActionRaised As Boolean = False
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Befehlszeilenparameter prüfen
+        'Check command-line parameters
         For Each argument In My.Application.CommandLineArgs
             If argument.StartsWith("/SETTINGS|") Then
                 AppSettingFile = argument.Split("|")(1)
             End If
         Next
 
-        'Laden der Einstellungen (im Programmverzeichnis oder über Befehlszeile)
+        'Load the settings (in the program directory or via command line)
         AppSettings = LoadSettings(AppSettingFile)
 
-        'Prüfen auf Administratorrechte
+        'Check for administrator rights
         If ElevatedHelper.IsAdmin = False Then
             If AppSettings.ForceAdministratorRightsOnForceDelete Then
                 Dim ii As New Process
@@ -88,7 +88,7 @@ Public Class Form1
         Dim kk As New List(Of UserListClass)
         kk = RegistryHelperHandler.GetAllUsers()
 
-        'Drucker für den aktuellen Benutzer ermitteln
+        'Determine the printers for the current user
         For Each item As UserListClass In kk
             For Each item2 As String In RegistryHelperHandler.GetAllPrintersForUser(item)
                 Dim qq As New ListViewItem
@@ -101,7 +101,7 @@ Public Class Form1
             Next
         Next
 
-        'Lokale Drucker ermitteln
+        'Determine local printers
         Dim jj As List(Of String)
         jj = RegistryHelperHandler.GetLocalPrinters()
 
@@ -174,7 +174,7 @@ Public Class Form1
     End Sub
 
     Public Function LoadSettings(ByVal Filename As String) As AppSettingsClass
-        'Diese Funktion lädt die Einstellungen der Anwendung
+        'This function loads the application settings
 
         Try
             Dim objStreamReader As New StreamReader(Filename)
@@ -190,7 +190,7 @@ Public Class Form1
     End Function
 
     Public Function SaveSettings(ByVal Settingsx As AppSettingsClass, ByVal Filename As String) As Boolean
-        'Diese Funktion speichert die Einstellungen der Anwendung
+        'This function saves the application settings
 
         Try
             Dim XML As New XmlSerializer(Settingsx.GetType)

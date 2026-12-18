@@ -247,7 +247,7 @@ Public Class PrinterCtl
     Public Function DeletePrinterInt() As List(Of PrinterQueueInfo)
 
         Try
-            'Prüfen, ob noch andere Drucker den selben Treiber verwenden:
+            'Check whether other printers still use the same driver:
             Dim dd As New PrinterDriverDependenciesProvider
             Dim ll As List(Of PrinterQueueInfo)
             ll = dd.GetPrintersWithSameDriverName(_parent.LocalPrinters, Me.Tag)
@@ -276,7 +276,7 @@ Public Class PrinterCtl
                 DeletePrinterIntJob(Me.Tag, True)
             End If
 
-            'Aufräumen
+            'Clean up
             DoLastActionsDeletePrinters(ll)
 
             Return ll
@@ -415,7 +415,7 @@ Public Class PrinterCtl
 
             _parent.ConnectPrinter(aa.ShareName, _parent.PrintQueues, aa.DefaultPrinter, True)
 
-            'Evtl. noch andere gelöschte Drucker wieder verbinden
+            'Possibly reconnect other deleted printers
             For index = 0 To deprinters.Count - 1
                 _parent.ConnectPrinter(deprinters(index).ShareName, _parent.PrintQueues, deprinters(index).DefaultPrinter, True)
             Next

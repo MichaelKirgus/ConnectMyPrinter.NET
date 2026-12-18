@@ -25,11 +25,11 @@ Module Module1
         Dim FormModule As Form1 = New Form1
 
         Console.WriteLine(MLangHelper.GetCultureString("ConnectMyPrinterClean.TranslatedStrings", GetType(Module1), MCultureInf, "LoadSettingsStr", ""))
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Befehlszeilenparameter prüfen
+        'Check command-line parameters
         For Each argument In My.Application.CommandLineArgs
             If argument.StartsWith("/SETTINGS|") Then
                 AppSettingFile = argument.Split("|")(1)

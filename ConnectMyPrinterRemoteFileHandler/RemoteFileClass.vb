@@ -4,27 +4,27 @@
 'You should have received a copy of the GNU General Public License along with this program; if not, see <https://www.gnu.org/licenses>.
 <Serializable> Public Class RemoteFileClass
     ''' <summary>
-    ''' Definiert eine benutzerdefinierte Einstellungsdatei für die Anwendungseinstellungen. Standardmäßig wird die AppSettings.xml im Anwendungsverzeichnis geladen.
+    ''' Defines a custom settings file for the application settings. By default the AppSettings.xml in the application directory is loaded.
     ''' </summary>
     Public Property CustomAppSettingsFile As String = ""
     ''' <summary>
-    ''' Aktionen, welche vor dem Verbinden und Trennen von Druckern ausgeführt werden.
+    ''' Actions that are executed before connecting and disconnecting printers.
     ''' </summary>
     Public Property Preactions As New List(Of RemoteFileActions)
     ''' <summary>
-    ''' Drucker, welche auf dem Client entfernt werden.
+    ''' Printers that are removed on the client.
     ''' </summary>
     Public Property DisconnectPrinters As New List(Of RemoteFilePrinterDisconnectItem)
     ''' <summary>
-    ''' Aktionen, welche nach dem Verbinden, aber vor dem Trennen von Druckern ausgeführt werden.
+    ''' Actions that are executed after connecting, but before disconnecting printers.
     ''' </summary>
     Public Property IntermediateActions As New List(Of RemoteFileActions)
     ''' <summary>
-    ''' Drucker, welche auf dem Client verbunden werden sollen oder bereits auf dem Client verbunden sind.
+    ''' Printers that should be connected on the client or are already connected on the client.
     ''' </summary>
     Public Property ConnectPrinters As New List(Of RemoteFilePrinterConnectItem)
     ''' <summary>
-    ''' Aktionen, welche nach dem Verbinden und Trennen von Druckern ausgeführt werden.
+    ''' Actions that are executed after connecting and disconnecting printers.
     ''' </summary>
     Public Property Postactions As New List(Of RemoteFileActions)
 End Class

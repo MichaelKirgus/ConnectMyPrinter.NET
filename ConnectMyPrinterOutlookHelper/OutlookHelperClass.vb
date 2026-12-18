@@ -28,11 +28,11 @@ Public Class OutlookHelperClass
             Const cMailItem = 0
             Const cTo = 1
 
-            '--- erstellen der notwendigen Objekte ---
+            '--- Create the necessary objects ---
             objOutlook = CreateObject("Outlook.Application")
             objOutlookMsg = objOutlook.CreateItem(cMailItem)
 
-            '--- Zusammenbasteln der Mail ---
+            '--- Assemble the mail ---
             With objOutlookMsg
                 Dim objOutlookRecip As Object = .Recipients.Add(Empfaenger)
                 objOutlookRecip.type = cTo
@@ -43,7 +43,7 @@ Public Class OutlookHelperClass
                 .Display()
             End With
 
-            '--- Objekte zerstören ---
+            '--- Destroy objects ---
             objOutlookMsg = Nothing
             objOutlook = Nothing
 

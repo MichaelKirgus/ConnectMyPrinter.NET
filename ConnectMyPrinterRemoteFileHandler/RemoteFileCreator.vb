@@ -32,7 +32,7 @@ Public Class RemoteFileCreator
             Dim aa As New RemoteFileClass
             For Each item As PrinterQueueInfo In PrinterObj
                 If Not item.ShareName = "" Then
-                    'Drucker ist nicht lokal, er kann remote verbunden werden
+                    'The printer is not local, it can be connected remotely
                     Dim jj As New RemoteFilePrinterConnectItem
                     jj.PrinterName = item.ShareName
                     Dim onlyserver As String

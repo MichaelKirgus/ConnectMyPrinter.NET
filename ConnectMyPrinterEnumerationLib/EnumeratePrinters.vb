@@ -8,7 +8,7 @@ Imports System.Printing
 Public Class EnumeratePrinters
 
     Public Function GetLocalPrinterDriversFromWMI(ByVal EnumerateLocalPrinters As Boolean) As List(Of PrinterDriverInfo)
-        'Diese Funktion lädt die lokalen Druckertreiber und gibt diese zurück.
+        'This function loads the local printer drivers and returns them.
 
         Try
             Try
@@ -63,7 +63,7 @@ Public Class EnumeratePrinters
 
             Dim printServer1 As New LocalPrintServer()
 
-            'Drucker filtern
+            'Filter printers
             Dim printQueuesOnLocalServer1 As PrintQueueCollection = printServer1.GetPrintQueues(enumerationFlags1)
             Dim printQueuesOnLocalServer2 As PrintQueueCollection = printServer1.GetPrintQueues(enumerationFlags2)
             Dim printQueuesOnLocalServer4 As PrintQueueCollection = printServer1.GetPrintQueues(enumerationFlags4)

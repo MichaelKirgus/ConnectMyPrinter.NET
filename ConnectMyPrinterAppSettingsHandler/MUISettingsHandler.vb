@@ -12,17 +12,17 @@ Public Class MUISettingsHandler
 
     Public Function GetAppSettingsFilePath(ByVal MUI As Boolean) As String
         Try
-            'Laden der Einstellungen für alle Benutzer
+            'Load the settings for all users
             If IO.File.Exists(My.Computer.FileSystem.SpecialDirectories.AllUsersApplicationData & "\" & AppSettingFile) Then
                 Return My.Computer.FileSystem.SpecialDirectories.AllUsersApplicationData & "\" & AppSettingFile
             Else
-                'Laden der Einstellungen (über AppData)
+                'Load the settings (via AppData)
                 If IO.File.Exists(My.Computer.FileSystem.SpecialDirectories.CurrentUserApplicationData & "\" & AppSettingFile) Then
                     Return My.Computer.FileSystem.SpecialDirectories.CurrentUserApplicationData & "\" & AppSettingFile
                 Else
-                    'Es liegen keine Einstellungen in den App-Data-Ordnern.
+                    'There are no settings in the App-Data folders.
                     If MUI Then
-                        'Prüfen, on lokalisierte Anwendungseinstellungen im Anwendungsordner liegen:
+                        'Check whether localized application settings are in the application folder:
                         'DE
                         If MCultureInf.IetfLanguageTag.Contains("de") Then
                             If IO.File.Exists(AppSettingDEFile) Then

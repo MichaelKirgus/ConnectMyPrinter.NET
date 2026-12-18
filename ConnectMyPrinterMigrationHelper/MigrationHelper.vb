@@ -13,7 +13,7 @@ Public Class MigrationHelper
 
     Public Function GetAllPrintersFromPrintserver(ByVal Printserver As String) As List(Of PrinterQueueInfo)
         Try
-            'Alle Drucker vom Printserver abrufen
+            'Retrieve all printers from the print server
 
             'Initialisierung des PrintServer-Objekts
             Dim myPrintServer As New PrintServer("\\" & Printserver, PrintSystemDesiredAccess.EnumerateServer)
@@ -39,7 +39,7 @@ Public Class MigrationHelper
     End Function
 
     Public Function LoadLocalPrintersLite(Optional ByVal GetLocalPrinters As Boolean = False) As List(Of PrinterQueueInfo)
-        'Diese Funktion lädt alle auf dem Computer (bzw. im aktuellen Benutzerprofil) vorhandenen Drucker.
+        'This function loads all printers present on the computer (or in the current user profile).
 
         Try
             Dim hh As List(Of PrintQueueCollection)
@@ -63,7 +63,7 @@ Public Class MigrationHelper
 
             Dim duplicatefinder As New List(Of PrinterQueueInfo)
 
-            'Druckerwarteschlangen auflisten und Standarddrucker markieren
+            'List print queues and mark the default printer
             For Each item As PrintQueueCollection In hh
                 For Each pq As PrintQueue In item
                     Dim zz As New PrinterQueueInfo
@@ -96,7 +96,7 @@ Public Class MigrationHelper
                     Next
 
                     If isdup = True Then
-                        'Der Drucker ist bereits vorhanden und wurde durch eine andere Enumeration ermittelt.
+                        'The printer already exists and was determined by a different enumeration.
                     Else
                         duplicatefinder.Add(zz)
                         result.Add(zz)
@@ -111,7 +111,7 @@ Public Class MigrationHelper
     End Function
 
     Public Function ComparePrinters(ByVal PrintersOnNewPrintserver As List(Of PrinterQueueInfo), ByVal LocalPrinters As List(Of PrinterQueueInfo)) As List(Of PrinterQueueInfo)
-        'Diese Funktion vergleicht die Freigaben der neuen Druckerwarteschlangen, um identische Freigabenamen zu finden und gibt Drucker zurück, welche auf dem neuen Printserver den aktuell lokalen entsprechen (neue Drucker)
+        'This function compares the shares of the new print queues to find identical share names and returns printers that correspond to the currently local ones on the new print server (new printers)
 
         Try
             Dim result As New List(Of PrinterQueueInfo)
@@ -131,7 +131,7 @@ Public Class MigrationHelper
     End Function
 
     Public Function GetOldPrinters(ByVal PrintersOnNewPrintserver As List(Of PrinterQueueInfo), ByVal LocalPrinters As List(Of PrinterQueueInfo)) As List(Of PrinterQueueInfo)
-        'Diese Funktion vergleicht die Freigaben der neuen Druckerwarteschlangen, um identische Freigabenamen zu finden und gibt Drucker zurück, welche auf dem neuen Printserver den aktuell lokalen entsprechen (aktuell verbundene Drucker)
+        'This function compares the shares of the new print queues to find identical share names and returns printers that correspond to the currently local ones on the new print server (currently connected printers)
 
         Try
             Dim result As New List(Of PrinterQueueInfo)
@@ -157,7 +157,7 @@ Public Class MigrationHelper
                 Try
                     Dim uu As New ConnectMyPrinterPrinterManageLib.ManagePrinter
 
-                    'Drucker verbinden
+                    'Connect printer
                     Shell("rundll32 printui.dll PrintUIEntry /in /n " & item.Server & "\" & item.ShareName, AppWinStyle.Hide, True, ProcessTimeout)
                 Catch ex As Exception
                     Return False
@@ -176,25 +176,25 @@ Public Class MigrationHelper
                                     Optional ByVal ImportPrinterSettingsLambda As Integer = 100, Optional ByVal RestartSpoolerLambda As Integer = 2000, Optional ByVal BackupPrinterEnv As Boolean = False,
                                     Optional ByVal BackupPrinterEnvProfileFilepath As String = "", Optional ByVal DeleteBackupPrinterEnvProfileAfterSuccess As Boolean = False) As Boolean
         Try
-            'Drucker von neuem Printserver abrufen
+            'Retrieve printers from the new print server
             Console.WriteLine("Get printers from server " & NewPrintserver & " ...")
             Dim newprinters As List(Of PrinterQueueInfo)
             newprinters = GetAllPrintersFromPrintserver(NewPrintserver)
 
-            'Sind Drucker auf dem Server verfügbar?
+            'Are printers available on the server?
             If Not newprinters.Count = 0 Then
                 Console.WriteLine("Found " & newprinters.Count & " remote printers.")
-                'Drucker des lokalen Clients abrufen
+                'Retrieve the printers of the local client
 
                 Dim connectedprinters As List(Of PrinterQueueInfo)
                 Console.WriteLine("Get printers from client...")
                 connectedprinters = LoadLocalPrintersLite(False)
 
-                'Sind Drucker auf dem Client verfügbar?
+                'Are printers available on the client?
 
                 If Not connectedprinters.Count = 0 Then
                     Console.WriteLine("Found " & connectedprinters.Count & " local printers.")
-                    'Welcher Drucker ist der Standarddrucker?
+                    'Which printer is the default printer?
                     Console.WriteLine("Get current default printer...")
                     Dim olddefprinter As PrinterQueueInfo = Nothing
                     For index = 0 To connectedprinters.Count - 1
@@ -204,7 +204,7 @@ Public Class MigrationHelper
                     Next
                     Console.WriteLine("Current default printer: " & olddefprinter.ShareName & " on " & olddefprinter.Server)
 
-                    'Nun anhand dem Freigabenamen prüfen, ob Drucker auf dem neuen Printserver mit demselben Freigabenamen existieren...
+                    'Now check by the share name whether printers with the same share name exist on the new print server...
                     Dim newmatchedprinters As New List(Of PrinterQueueInfo)
                     Dim oldprinters As New List(Of PrinterQueueInfo)
                     Console.WriteLine("Get matching list (step 1)...")
@@ -213,9 +213,9 @@ Public Class MigrationHelper
                     oldprinters = GetOldPrinters(newprinters, connectedprinters)
                     Console.WriteLine("Matching list contains " & newmatchedprinters.Count & " results.")
 
-                    'Wurden passende Drucker auf dem neuen Printserver gefunden?
+                    'Were matching printers found on the new print server?
                     If Not newmatchedprinters.Count = 0 Then
-                        'Muss die gesamte Druckumgebung in eine Profildatei gesichert werden?
+                        'Must the entire printer environment be saved to a profile file?
                         If BackupPrinterEnv Then
                             Console.WriteLine("Backup printer environment...")
                             Dim RemoteFileService As New RemoteFileCreator
@@ -231,7 +231,7 @@ Public Class MigrationHelper
                             Console.WriteLine("Skipping backup printer environment...")
                         End If
 
-                        'Müssen die Einstellungen der alten Drucker gesichert werden?
+                        'Must the settings of the old printers be saved?
                         If MigrateSettings Then
                             Console.WriteLine("Create folder " & TempPath & " ...")
                             IO.Directory.CreateDirectory(TempPath)
@@ -249,7 +249,7 @@ Public Class MigrationHelper
 
                         Dim ManagePrinterHelper As New ManagePrinter
 
-                        'Entfernen der alten Drucker vom Client
+                        'Removing the old printers from the client
                         If DisconnectOldPrinter Then
                             Console.WriteLine("Disconnect old printers...")
                             For index = 0 To oldprinters.Count - 1
@@ -258,7 +258,7 @@ Public Class MigrationHelper
                                     Threading.Thread.Sleep(DisconnectLambda)
                                     ManagePrinterHelper.DeletePrinter(oldprinters(index))
                                     If PurgeOldPrinter Then
-                                        'Hier werden die Einstellungen, Treiber sowie der Port gelöscht
+                                        'Here the settings, driver, and port are deleted
                                         Console.WriteLine("Purge printer " & oldprinters(index).ShareName & " ...")
                                         ManagePrinterHelper.DeletePrinterDriver(oldprinters(index).DriverName)
                                         ManagePrinterHelper.DeletePrinterPort(oldprinters(index))
@@ -277,7 +277,7 @@ Public Class MigrationHelper
                         End If
 
                         If RestartSpooler Then
-                            'Neustart der Druckerwarteschlange...
+                            'Restart of the print spooler...
                             Console.WriteLine("Restart spooler...")
                             If Not Simulate Then
                                 ManagePrinterHelper.RestartPrinterService()
@@ -287,7 +287,7 @@ Public Class MigrationHelper
                             Threading.Thread.Sleep(RestartSpoolerLambda)
                         End If
 
-                        'Verbinden der neuen Drucker
+                        'Connecting the new printers
                         Console.WriteLine("Connect new printers...")
                         If Not Simulate Then
                             ConnectPrinterCollectionFunc(newmatchedprinters, ShellTimeout, ConnectLambda)
@@ -301,7 +301,7 @@ Public Class MigrationHelper
                         'Setzen des Standarddruckers
                         Console.WriteLine("Set default printer...")
 
-                        'Prüfen, ob überhaupt ein Standarddrucker gesetzt wurde
+                        'Check whether a default printer was set at all
                         If olddefprinter IsNot Nothing Then
                             Console.WriteLine("Default printer was set to " & olddefprinter.Name & " ...")
                             Dim dummyitm As New PrinterQueueInfo
@@ -317,7 +317,7 @@ Public Class MigrationHelper
                             Console.WriteLine("Default printer was not set at the system, skipping setting default printer...")
                         End If
 
-                        'Müssen Einstellungen zurückgesichert werden?
+                        'Must settings be restored?
                         If MigrateSettings Then
                             Dim SHelper As New ExportImportPrinterSettings
 
@@ -331,7 +331,7 @@ Public Class MigrationHelper
                         End If
 
                         If RestartSpooler Then
-                            'Neustart der Druckerwarteschlange...
+                            'Restart of the print spooler...
                             Console.WriteLine("Restart spooler...")
                             If Not Simulate Then
                                 ManagePrinterHelper.RestartPrinterService()
@@ -341,7 +341,7 @@ Public Class MigrationHelper
                             Threading.Thread.Sleep(RestartSpoolerLambda)
                         End If
 
-                        'Temp-Verzeichnis löschen
+                        'Delete temp directory
                         If DeleteTempFolder Then
                             Console.WriteLine("Delete folder " & TempPath & " ...")
                             If Not Simulate Then
@@ -353,7 +353,7 @@ Public Class MigrationHelper
                             End If
                         End If
 
-                        'Muss das Backup-Druckerprofil gelöscht werden?
+                        'Must the backup printer profile be deleted?
                         If DeleteBackupPrinterEnvProfileAfterSuccess Then
                             Console.WriteLine("Delete backup profile file " & BackupPrinterEnvProfileFilepath & " ...")
                             If Not Simulate Then

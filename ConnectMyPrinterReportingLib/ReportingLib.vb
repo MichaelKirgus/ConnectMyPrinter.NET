@@ -12,7 +12,7 @@ Public Class ReportingLib
             Dim reportpath As String
             reportpath = Environment.ExpandEnvironmentVariables(AppSettings.ReportingPath)
             If Not reportpath = "" Then
-                'Existiert die Freigabe für das Reporting?
+                'Does the share for the reporting exist?
                 If IO.Directory.Exists(reportpath) Then
                     If Not IO.Directory.Exists(reportpath & "\" & Domain.ToUpper) Then
                         IO.Directory.CreateDirectory(reportpath & "\" & Domain.ToUpper)

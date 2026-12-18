@@ -47,30 +47,30 @@ Public Class Form1
 
     Public Sub New()
 
-        ' Dieser Aufruf ist für den Designer erforderlich.
+        ' This call is required for the designer.
         InitializeComponent()
 
-        ' Fügen Sie Initialisierungen nach dem InitializeComponent()-Aufruf hinzu.
+        ' Add initializations after the InitializeComponent() call.
 
     End Sub
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Try
-            'Evtl. Spuren löschen, um Fehlverhalten zu verhindern
+            'Possibly delete traces to prevent misbehavior
             CleanOldElevationActionFiles()
 
-            'Korrekte AppSettings-Datei laden
+            'Load the correct AppSettings file
             Dim MUIHelper As New MUISettingsHandler
             AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-            'Befehlszeilenparameter prüfen
+            'Check command-line parameters
             For Each argument In My.Application.CommandLineArgs
                 If argument.StartsWith("/SETTINGS|") Then
                     AppSettingFile = argument.Split("|")(1)
                 End If
             Next
 
-            'Laden der Einstellungen (im Programmverzeichnis oder über Befehlszeile)
+            'Load the settings (in the program directory or via command line)
             If Not IO.File.Exists(AppSettingFile) Then
                 SaveSettings(AppSettings, AppSettingFile)
             End If
@@ -82,7 +82,7 @@ Public Class Form1
             _Log.LogFile = Environment.ExpandEnvironmentVariables(AppSettings.LogFile)
             _Log.WriteLogSystemInfo()
 
-            'GUI-Einstellungen setzen
+            'Set GUI settings
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Lade GUI-Einstellungen", Err)
             Me.Text = AppSettings.WindowTitle
             MetroLabel1.Text = AppSettings.UserInformation
@@ -118,10 +118,10 @@ Public Class Form1
             MetroProgressSpinner2.Style = AppSettings.SpinnerControlStyle
             MetroProgressSpinner3.Style = AppSettings.SpinnerControlStyle
 
-            'Watermark in Textbox in korrekter Sprache laden:
+            'Load the watermark in the textbox in the correct language:
             MetroTextBox1.WaterMark = MLangHelper.GetCultureString("ConnectMyPrinter.NET.TranslatedStrings", GetType(Form1), MCultureInf, "TextBoxWatermarkStr", "")
 
-            'Verhindern, dass die Farbe des ausgewählten Elements im ComboBox-Element die gesamte Liste füllt:
+            'Prevent the color of the selected item in the ComboBox element from filling the entire list:
             ComboBox1.Refresh()
 
             If AppSettings.AllowUserToConnectToNotCollectedPrinter Then
@@ -137,12 +137,12 @@ Public Class Form1
             If AppSettings.ShowAdvancedPrinterListButton Then
                 Button5.Visible = True
             End If
-            'Kontextmenü ausblenden, wenn keine erweiterten Verknüpfungen genutzt
+            'Hide the context menu when no extended shortcuts are used
             If (AppSettings.ShowPrintManagementCenterEntry = False And AppSettings.ShowForceDeletePrinterEntry = False) Then
                 Me.ContextMenuStrip = Nothing
                 PictureBox2.ContextMenuStrip = Nothing
             End If
-            'Fenstergröße und Modus setzen
+            'Set window size and mode
             If AppSettings.StartInMinimalMode = True Then
                 OldHeight = Me.Height
                 Dim jj As New Size(0, 0)
@@ -179,34 +179,34 @@ Public Class Form1
             MetroTabControl1.SelectedTab = MetroTabControl1.TabPages(0)
             ResetPrinterSearchField()
 
-            'Muss das Eingabefeld verdeckt werden, da erst nach der Suche der Drucker ein Wert eingegeben werden darf?:
+            'Must the input field be hidden, since a value may only be entered after the printer search?
             If AppSettings.AllowUserToEnterPrinternameBeforeSearchFinished Then
                 MetroLabel5.Visible = False
             End If
 
-            'Zusätzliche RTF-Info für Druckernamen laden
+            'Load additional RTF info for printer names
             If Not AppSettings.AdditionalUserHelpInformationRTF = "" Then
                 AdditionalInfoRTF.LoadFile(AppSettings.AdditionalUserHelpInformationRTF)
             End If
 
-            'Seq. Prüfung der Drucker aktivieren/deaktivieren
+            'Enable/disable sequential printer check
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Seq. Prüfung der Drucker aktivieren/deaktivieren", Err)
             LocalPrinterChangeTimer.Enabled = AppSettings.AlwaysCheckForNewPrinters
             LocalPrinterChangeTimer.Interval = AppSettings.AlwaysCheckForNewPrintersInterval
 
-            'Asynchrone Vorgänge starten
+            'Start asynchronous operations
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Asynchrone Vorgänge starten", Err)
             LoadAllPrintersAsync.RunWorkerAsync()
             LoadAllLocalPrinters.RunWorkerAsync()
 
-            'Gespeicherte Drucker laden
+            'Load saved printers
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Gespeicherte Drucker laden", Err)
             If AppSettings.UsePrinterSavingFeature Then
                 LoadMyPrinters()
                 FillGUIWithSavedPrinters()
             End If
 
-            'Prüfen, ob Benutzer die Berechtigung hat, den Spoolerdienst ohne Admin-Rechte zu steuern:
+            'Check whether the user has the permission to control the spooler service without admin rights:
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Prüfe ACLs des Spoolers", Err)
             If AppSettings.CheckUserSpoolerPermissions Then
                 UserCanControlSpooler = PrinterQueuesACLLib.CheckForSpoolerPermission
@@ -214,7 +214,7 @@ Public Class Form1
                 UserCanControlSpooler = True
             End If
 
-            'Prüfen, ob das Textfeld den Fokus haben soll:
+            'Check whether the text field should have the focus:
             If AppSettings.FocusPrinternameFieldAtStart Then
                 Me.FocusMe()
                 MetroTextBox1.TabIndex = 0
@@ -247,7 +247,7 @@ Public Class Form1
 
     Public Function AddSavedPrinter(ByVal Obj As PrinterQueueInfo, ByVal OverwriteDuplicate As Boolean) As Boolean
         Try
-            'Prüfem, ob bereits ein Drucker mit diesem Namen existiert:
+            'Check whether a printer with this name already exists:
             For Each item As PrinterQueueInfo In MyPrinters
                 If item.ShareName.ToLower = Obj.ShareName.ToLower Then
                     If OverwriteDuplicate Then
@@ -262,7 +262,7 @@ Public Class Form1
                 End If
             Next
 
-            'Hinzufügen
+            'Add
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Füge Drucker zu den gespeicherten Druckern hinzu", Err)
             MyPrinters.Add(Obj)
 
@@ -276,7 +276,7 @@ Public Class Form1
     Public Function DeleteSavedPrinter(ByVal Obj As PrinterQueueInfo) As Boolean
         Try
             _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Lösche gespeicherten Drucker", Err)
-            'Drucker löschen
+            'Delete printer
             For Each item As PrinterQueueInfo In MyPrinters
                 If item.ShareName.ToLower = Obj.ShareName.ToLower Then
                     Try
@@ -355,7 +355,7 @@ Public Class Form1
     End Sub
 
     Public Function LoadLocalPrinters(Optional ByVal GetLocalPrinters As Boolean = False) As List(Of PrinterQueueInfo)
-        'Diese Funktion lädt alle auf dem Computer (bzw. im aktuellen Benutzerprofil) vorhandenen Drucker.
+        'This function loads all printers present on the computer (or in the current user profile).
 
         _Log.Write(ConnectMyPrinterLog.Logging.LogType.Information, Me, "Lade alle Drucker von aktuellem Benutzer", Err)
         Try
@@ -380,7 +380,7 @@ Public Class Form1
 
             Dim duplicatefinder As New List(Of PrinterQueueInfo)
 
-            'Druckerwarteschlangen auflisten und Standarddrucker markieren
+            'List print queues and mark the default printer
             For Each item As PrintQueueCollection In hh
                 For Each pq As PrintQueue In item
                     Dim zz As New PrinterQueueInfo
@@ -402,10 +402,10 @@ Public Class Form1
                     zz.State = String.Join(",", pq.QueueStatus)
                     zz.DriverName = pq.QueueDriver.Name
 
-                    'Zugehörigen Treiber suchen
+                    'Search for the associated driver
                     For index = 0 To LocalPrinterDrivers.Count - 1
                         If LocalPrinterDrivers(index).Name = pq.QueueDriver.Name Then
-                            'Eigenschaften des Treibers mit dem Drucker zusammenfügen
+                            'Merge the driver's properties with the printer
                             zz.DriverVersion = LocalPrinterDrivers(index).Version
                             zz.Driver = LocalPrinterDrivers(index)
                         End If
@@ -421,7 +421,7 @@ Public Class Form1
                         End If
                     Next
 
-                    'Prüfen, ob der Drucker auf der Hidden-Liste steht:
+                    'Check whether the printer is on the hidden list:
                     For index = 0 To AppSettings.HiddenPrinterList.Count - 1
                         If zz.ShareName.Contains(AppSettings.HiddenPrinterList(index)) Then
                             isdup = True
@@ -429,7 +429,7 @@ Public Class Form1
                     Next
 
                     If isdup = True Then
-                        'Der Drucker ist bereits vorhanden/steht auf Hidden-Liste und wurde durch eine andere Enumeration ermittelt.
+                        'The printer already exists/is on the hidden list and was determined by a different enumeration.
                     Else
                         duplicatefinder.Add(zz)
                         result.Add(zz)
@@ -445,17 +445,17 @@ Public Class Form1
     End Function
 
     Public Function GenerateAutoCompleteList(ByVal Obj As List(Of PrinterQueueInfo)) As Boolean
-        'Diese Funktion stellt eine zusätzliche Auflistung bereit, um in der ComboBox ein Autocomplete zu ermöglichen.
+        'This function provides an additional listing to enable autocomplete in the ComboBox.
 
         Try
             PrintQueuesAutoComplete.Clear()
 
-            'Auf Duplikate in der Liste prüfen und ggf. entfernen
+            'Check the list for duplicates and remove them if necessary
             If AppSettings.PrintServers.Count > 1 Then
                 Obj = RemoveDupItems(Obj)
             End If
 
-            'Liste generieren
+            'Generate list
             For index = 0 To Obj.Count - 1
                 PrintQueuesAutoComplete.Add(Obj(index).ShareName)
             Next
@@ -492,7 +492,7 @@ Public Class Form1
     End Function
 
     Public Function FillComboBox(ByVal Obj As AutoCompleteStringCollection) As Boolean
-        'Diese Funktion füllt nun die ermittelten Drucker in die ComboBox.
+        'This function now fills the determined printers into the ComboBox.
 
         Try
             ComboBox1.Items.Clear()
@@ -511,7 +511,7 @@ Public Class Form1
     End Function
 
     Public Function LoadSettings(ByVal Filename As String) As AppSettingsClass
-        'Diese Funktion lädt die Einstellungen der Anwendung
+        'This function loads the application settings
 
         Try
             Dim objStreamReader As New StreamReader(Filename)
@@ -528,7 +528,7 @@ Public Class Form1
     End Function
 
     Public Function SaveSettings(ByVal Settingsx As AppSettingsClass, ByVal Filename As String) As Boolean
-        'Diese Funktion speichert die Einstellungen der Anwendung
+        'This function saves the application settings
 
         Try
             Dim XML As New XmlSerializer(Settingsx.GetType)
@@ -558,7 +558,7 @@ Public Class Form1
                         If My.Computer.Network.Ping(item.PrintServerName, item.PingTimeout) Then
                             result.AddRange(GetPrinterQueries(item.PrintServerName))
                         Else
-                            'Falls der Server nicht optional ist, muss ein Fehler zurückgegeben werden
+                            'If the server is not optional, an error must be returned
                             If item.OptionalServer = False Then
                                 PrinterCollectReturnState = 2
                                 If AppSettings.CancelCollectionOnPrintServerNotAvailable Then
@@ -570,8 +570,8 @@ Public Class Form1
                             End If
                         End If
                     Catch ex As Exception
-                        'Eine Ping Exception ist aufgetreten, Host oder Netzwerk nicht erreichbar...
-                        'Falls der Server nicht optional ist, muss ein Fehler zurückgegeben werden
+                        'A ping exception occurred, host or network not reachable...
+                        'If the server is not optional, an error must be returned
                         If item.OptionalServer = False Then
                             PrinterCollectReturnState = 2
                             If AppSettings.CancelCollectionOnPrintServerNotAvailable Then
@@ -660,7 +660,7 @@ Public Class Form1
     End Sub
 
     Private Sub LoadAllPrintersAsync_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles LoadAllPrintersAsync.DoWork
-        'Hier werden die Netzwerkdrucker von allen Printserver in einem asynchronen Thread geladen, um die GUI nicht zum einfrieren zu bringen.
+        'Here the network printers from all print servers are loaded in an asynchronous thread to keep the GUI from freezing.
 
         CheckForIllegalCrossThreadCalls = False
         Try
@@ -668,7 +668,7 @@ Public Class Form1
 
             Dim oo As New SavedPrinterEnumerationSerializer
             Dim _cacheresult As List(Of PrinterQueueInfo) = Nothing
-            'Prüfen, ob kurzfristig eine Cache-Datei geladen werden soll:
+            'Check whether a cache file should be loaded short-term:
             If AppSettings.FirstLoadCachedPrinters Then
                 _cacheresult = oo.LoadMyPrinterCollectionFile(Environment.ExpandEnvironmentVariables(AppSettings.CacheFoundPrintersFilepath))
                 GenerateAutoCompleteList(_cacheresult)
@@ -688,17 +688,17 @@ Public Class Form1
             Dim _result As List(Of PrinterQueueInfo)
             _result = LoadAllNetworkPrinters()
 
-            'Prüfen, ob die zwischengeladenen Ergebnisse beibehalten werden sollen:
+            'Check whether the interim-cached results should be kept:
             If Not PrinterCollectReturnState = 0 Then
-                'Die Suche wurde nicht abgeschlossen, bzw. nicht vollständig abgeschlossen. 
+                'The search was not completed, or not fully completed. 
                 If AppSettings.FirstLoadCachedPrinters And WasCachedContentLoaded Then
-                    'Es wurden Ergebnisse zwischengeladen und werden endgültig verwendet:
+                    'Results were cached interim and are being used definitively:
                     GenerateAutoCompleteList(_cacheresult)
                     e.Result = _cacheresult
                     Exit Try
                 End If
                 If (AppSettings.FirstLoadCachedPrinters = False) And (WasCachedContentLoaded) Then
-                    'Es wurden Ergebnisse zwischengeladen, allerdings noch nicht angezeigt.
+                    'Results were cached interim, but not shown yet.
                     'Verwende diese Elemente nun als Ergebnisse:
                     GenerateAutoCompleteList(_cacheresult)
                     e.Result = _cacheresult
@@ -706,7 +706,7 @@ Public Class Form1
                 End If
             End If
 
-            'Es werden Live-Ergebnisse angezeigt:
+            'Live results are being shown:
             'Ergebnis ggf. in Cache-File speichern:
             If Not Environment.ExpandEnvironmentVariables(AppSettings.CacheFoundPrintersFilepath) = "" Then
                 If Not _result.Count = 0 Then
@@ -725,7 +725,7 @@ Public Class Form1
     End Sub
 
     Private Sub LoadAllPrintersAsync_RunWorkerCompleted(sender As Object, e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles LoadAllPrintersAsync.RunWorkerCompleted
-        'Die Drucker wurden geladen
+        'The printers have been loaded
         CheckForIllegalCrossThreadCalls = False
         Try
             PrintQueues = CopyList(e.Result)
@@ -735,13 +735,13 @@ Public Class Form1
             MetroProgressSpinner1.Visible = False
             PictureBox1.Visible = True
 
-            'Alle Drucker auflisten ermöglichen
+            'Allow listing all printers
             Button5.Enabled = True
 
-            'Ggf. das Eingeben von Druckernamen ermöglichen
+            'Possibly allow entering printer names
             MetroLabel5.Visible = False
 
-            'Anzahl gefundener Drucker anzeigen
+            'Show the number of found printers
             ResetUserStatusInfo()
         Catch ex As Exception
             _Log.Write(ConnectMyPrinterLog.Logging.LogType._Error, Me, MLangHelper.GetCultureString("ConnectMyPrinter.NET.TranslatedStrings", GetType(Form1), MCultureInf, "ErrorLogStr", "Error"), Err)
@@ -787,9 +787,9 @@ Public Class Form1
                 MetroButton1.Enabled = False
             End If
 
-            'Prüfen auf Admin-Eingabe
+            'Check for admin input
             If MetroTextBox1.Text.StartsWith("=") Then
-                'Es wird eine Admin-Funktion aufgerufen:
+                'An admin function is being called:
                 If MetroTextBox1.Text.ToLower = "=clean" Then
                     Shell("ConnectMyPrinterClean.exe")
                     MetroTextBox1.BackColor = Color.LightGreen
@@ -820,7 +820,7 @@ Public Class Form1
             Else
                 If AppSettings.AutoCompleteCountEnable Then
                     If (MetroTextBox1.Text.Length >= AppSettings.AutoCompleteCount) Or (PrintQueuesAutoComplete.Count < AppSettings.AutoCompleteCount) Then
-                        'Die Länge ist ausreichend, um performant zu suchen, oder es sind nicht mehr Elemente vorhanden
+                        'The length is sufficient to search performantly, or there are no more elements
                     Else
                         Exit Try
                     End If
@@ -845,13 +845,13 @@ Public Class Form1
                         ComboBox1.DroppedDown = False
                     End If
                     MetroLabel2.Text = MLangHelper.GetCultureString("ConnectMyPrinter.NET.TranslatedStrings", GetType(Form1), MCultureInf, "MultipleResultsPrinterSearchText", "")
-                    'MetroLabel2.Text = "Mehrere Ergebnisse. Bitte Suche verfeinern."
+                    'MetroLabel2.Text = "Multiple results. Please refine the search."
                     PictureBox1.Image = My.Resources.dialog_ok_3
                     MultipleSelectionEnabled = True
                 Else
                     ComboBox1.DroppedDown = False
                     MetroLabel2.Text = MLangHelper.GetCultureString("ConnectMyPrinter.NET.TranslatedStrings", GetType(Form1), MCultureInf, "NoResultsPrinterSearchText", "")
-                    'MetroLabel2.Text = "Leider kein Drucker gefunden."
+                    'MetroLabel2.Text = "Sorry, no printer found."
                     PictureBox1.Image = My.Resources.edit_delete_4
                 End If
 
@@ -863,7 +863,7 @@ Public Class Form1
                 If readytoconnect = True Then
                     ComboBoxSelected = False
                     MetroLabel2.Text = MLangHelper.GetCultureString("ConnectMyPrinter.NET.TranslatedStrings", GetType(Form1), MCultureInf, "ExactPrinterFoundPrinterSearchText", "")
-                    'MetroLabel2.Text = "Drucker gefunden, bereit zum verbinden."
+                    'MetroLabel2.Text = "Printer found, ready to connect."
                     MetroButton1.Enabled = True
                     MetroTextBox1.Text = ComboBox1.Items(0)
                     ComboBox1.SelectedIndex = 0
@@ -894,7 +894,7 @@ Public Class Form1
 
             If matchprinters.Count > 1 Then
                 If AppSettings.AskUserIfMultipleResults Then
-                    'Der Drucker ist auf mehreren Printservern angelegt. Es muss dem Benutzer eine Auswahl an verfügbaren Printservern angezeigt werden.
+                    'The printer is installed on multiple print servers. The user must be shown a selection of available print servers.
                     Dim hh As New SelectFromMultipleServersDlg
                     hh._parent = Me
 
@@ -908,11 +908,11 @@ Public Class Form1
                     Dim correctprinter As PrinterQueueInfo
                     correctprinter = matchprinters(hh.ListBox1.SelectedIndex)
 
-                    'Nun Auflistung löschen und nur den korrekten Drucker hinzufügen
+                    'Now clear the listing and add only the correct printer
                     matchprinters.Clear()
                     matchprinters.Add(correctprinter)
                 Else
-                    'Der Drucker ist auf mehreren Printservern angelegt. Der Server muss automatisch ermittelt werden.
+                    'The printer is installed on multiple print servers. The server must be determined automatically.
 
                     Dim bestsrvindex As Integer = 0
                     Dim resultx As New List(Of PrintServerItem)
@@ -961,7 +961,7 @@ Public Class Form1
 
             If qq = MsgBoxResult.Yes Then
 
-                'Drucker verbinden
+                'Connect printer
                 Shell("rundll32 printui.dll PrintUIEntry /dn /n " & matchprinters(0).Server & "\" & matchprinters(0).ShareName & " /q", AppWinStyle.Hide, True, AppSettings.MaxPrinterAPIShellTimout)
                 Shell("rundll32 printui.dll PrintUIEntry /in /n " & matchprinters(0).Server & "\" & matchprinters(0).ShareName, AppWinStyle.Hide, True, AppSettings.MaxPrinterAPIShellTimout)
 
@@ -972,13 +972,13 @@ Public Class Form1
 
             If AppSettings.ShowDriverNotifications And qq = MsgBoxResult.Yes Then
                 If Silent = False Then
-                    'Prüfen auf Hinweise zum Drucker bzw. Druckertreiber
+                    'Check for notes on the printer or printer driver
                     Dim notifydrv As New ConnectMyPrinterDriverNotifications.CheckDriverNotifications
                     Dim result1 As String
                     result1 = notifydrv.CheckForNotifications(matchprinters(0).DriverName, AppSettings.DriverNotifications)
 
                     If Not result1 = "" Then
-                        'Es wurde eine RTF-Datei zurückgegeben, diese wird nun angezeigt
+                        'An RTF file was returned, it is now shown
                         Dim uu As New DriverNotificationRtfViewerDlg
                         uu._parent = Me
                         uu.Show()
@@ -1268,7 +1268,7 @@ Public Class Form1
             FillGUIWithLocalPrinters()
             Application.DoEvents()
 
-            'Ladezustand zurücksetzen
+            'Reset loading state
             MetroProgressSpinner2.Visible = False
             Button3.Enabled = True
         Catch ex As Exception
@@ -1330,7 +1330,7 @@ Public Class Form1
             Dim jj As List(Of PrinterQueueInfo)
             jj = e.Result
 
-            'Was war der alte Standarddrucker?
+            'What was the old default printer?
             Dim olddef As String = ""
             For index = 0 To jj.Count - 1
                 If LocalPrinters(index).DefaultPrinter Then
@@ -1339,7 +1339,7 @@ Public Class Form1
                 End If
             Next
 
-            'Was ist jetzt der Standarddrucker?
+            'What is the default printer now?
             Dim newdef As String = ""
             For index = 0 To jj.Count - 1
                 If jj(index).DefaultPrinter Then

@@ -7,7 +7,7 @@ Imports System.Xml.Serialization
 
 Public Class RemoteFileSerializer
     Public Function LoadRemoteFile(ByVal Filename As String) As RemoteFileClass
-        'Diese Funktion lädt die Profildatei
+        'This function loads the profile file
 
         Try
             Dim objStreamReader As New StreamReader(Filename)
@@ -23,7 +23,7 @@ Public Class RemoteFileSerializer
     End Function
 
     Public Function SaveRemoteFile(ByVal RemoteFileClassx As RemoteFileClass, ByVal Filename As String) As Boolean
-        'Diese Funktion speichert die Profildatei
+        'This function saves the profile file
 
         Try
             Dim XML As New XmlSerializer(RemoteFileClassx.GetType)

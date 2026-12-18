@@ -93,11 +93,11 @@ Imports ConnectMyPrinterReportingLib
         Tray.Text = MLangHelper.GetCultureString("ConnectMyPrinterTrayApp.TranslatedStrings", GetType(AppContext), MCultureInf, "TrayIconText", "")
 
         'Lade Anwendungseinstellungen
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Laden der Einstellungen (im Programmverzeichnis oder über Befehlszeile)
+        'Load the settings (in the program directory or via command line)
         MainApp.AppSettings = MainApp.LoadSettings(AppSettingFile)
         AppSettings = MainApp.LoadSettings(AppSettingFile)
 
@@ -107,7 +107,7 @@ Imports ConnectMyPrinterReportingLib
             Tray.Visible = True
         End If
 
-        'Prüfen, ob ein Verzeichnis für das Verarbeiten von Profildateien überwacht werden soll:
+        'Check whether a directory for processing profile files should be monitored:
         If MainApp.AppSettings.UseTracePathFeature Then
             Debug.WriteLine("Use TracePath feature...")
             Try
@@ -120,7 +120,7 @@ Imports ConnectMyPrinterReportingLib
                 TracePrinterProfileWatcher.IncludeSubdirectories = False
 
                 If MainApp.AppSettings.ProcessActionsOnTrayStart Then
-                    'Soll bei jedem Start das Verzeichnis durchsucht werden?
+                    'Should the directory be searched on every start?
                     TracePrinterProfileWorkerStartup.RunWorkerAsync(Environment.ExpandEnvironmentVariables(MainApp.AppSettings.ActionsTracePath))
                 End If
 
@@ -130,12 +130,12 @@ Imports ConnectMyPrinterReportingLib
             End Try
         End If
 
-        'Prüfen, ob Drucker in Profildatei nach Start der Anwendung gesichert werden sollen:
+        'Check whether printers should be saved to the profile file after the application starts:
         If MainApp.AppSettings.AutoBackupPrinterEnvironmentAtStartup And Not MainApp.AppSettings.AutoBackupPrinterEnvironmentPath = "" Then
             BackupPrinterEnvironmentWorker.RunWorkerAsync()
         End If
 
-        'Prüfen, ob ein Report erstellt werden soll:
+        'Check whether a report should be created:
         If AppSettings.UseReportingFeature Then
             If Not BackupPrinterEnvironmentWorker.IsBusy Then
                 ReportPrinterEnvironmentWorker.RunWorkerAsync()
@@ -144,7 +144,7 @@ Imports ConnectMyPrinterReportingLib
             End If
         End If
 
-        'Prüfen, ob ggf. der Drucker-Cache aktualisiert werden soll:
+        'Check whether the printer cache should be updated if necessary:
         If AppSettings.AutoGeneratePrinterCacheIfServerIsReachable Then
             FetchPrinterCacheWorker.RunWorkerAsync()
         End If
@@ -204,7 +204,7 @@ Imports ConnectMyPrinterReportingLib
             Tray.Icon = My.Resources.connectmyprinter_tray
         End If
 
-        'Prüfen, ob ggf. periodisch der Status des Standard-Druckers im Tray angezeigt werden soll:
+        'Check whether the status of the default printer should be shown in the tray periodically if necessary:
         If AppSettings.ShowDefaultPrinterStateInTrayAppOverlay Then
             MonitorDefaultPrinterState.RunWorkerAsync(True)
         End If
@@ -284,13 +284,13 @@ Imports ConnectMyPrinterReportingLib
             filename = obj1(0)
 
             If filename.StartsWith(System.Environment.UserName.ToLower) Or filename.StartsWith("LM") Then
-                'Gültige Datei erkannt
+                'Valid file recognized
                 RaiseProfileFileApply(obj1(1))
                 DeleteProfileFile(obj1(0), obj1(1))
             End If
 
             If filename.StartsWith("REQ") Then
-                'Generiere Profildatei und lege diese temp. ab.
+                'Generate profile file and store it temporarily.
                 If Not FetchPrinterEnvironmentWorker.IsBusy Then
                     IO.File.Delete(filename)
                     FetchPrinterEnvironmentWorker.RunWorkerAsync()
@@ -302,7 +302,7 @@ Imports ConnectMyPrinterReportingLib
 
     Private Sub FetchPrinterCacheWorkerDoWork(source As Object, e As DoWorkEventArgs) Handles FetchPrinterCacheWorker.DoWork
         Try
-            'Prüfe auf Server-Erreichbarkeit
+            'Check for server reachability
             Dim isok As Boolean = False
             If AppSettings.AutoGeneratePrinterCacheProbeServer = "" Then
                 isok = True
@@ -312,18 +312,18 @@ Imports ConnectMyPrinterReportingLib
                 End If
             End If
 
-            'Warte, bis Cache aktualisiert werden soll
+            'Wait until the cache should be updated
             If isok Then
                 Threading.Thread.Sleep(AppSettings.AutoGeneratePrinterCacheDelay)
 
-                'Nun wird der Cache aktualisiert (wenn der Cache aktiviert ist):
+                'Now the cache is updated (if the cache is enabled):
                 If Not Environment.ExpandEnvironmentVariables(AppSettings.CacheFoundPrintersFilepath) = "" Then
                     Dim cacheprinters As List(Of PrinterQueueInfo)
                     cacheprinters = MainApp.LoadAllNetworkPrinters
 
-                    'Wurden Drucker gefunden?
+                    'Were printers found?
                     If Not cacheprinters.Count = 0 Then
-                        'Gefundene Drucker in Cache-Datei speichern:
+                        'Save found printers to cache file:
                         Dim CacheFileHandler As New SavedPrinterEnumerationSerializer
                         CacheFileHandler.SaveMyPrinterCollectionFile(cacheprinters, Environment.ExpandEnvironmentVariables(AppSettings.CacheFoundPrintersFilepath))
                     End If
@@ -341,12 +341,12 @@ Imports ConnectMyPrinterReportingLib
             Try
                 Dim hh As New IO.FileInfo(item)
                 If (hh.Name.StartsWith(System.Environment.UserName.ToLower) Or hh.Name.StartsWith("LM")) Then
-                    'Gültige Datei erkannt
+                    'Valid file recognized
                     RaiseProfileFileApply(hh.FullName)
                     DeleteProfileFile(hh.Name, hh.FullName)
                 End If
                 If hh.Name.StartsWith("REQ") Then
-                    'Generiere Profildatei und lege diese temp. ab.
+                    'Generate profile file and store it temporarily.
                     If Not FetchPrinterEnvironmentWorker.IsBusy Then
                         IO.File.Delete(item)
                         FetchPrinterEnvironmentWorker.RunWorkerAsync()
@@ -715,7 +715,7 @@ Imports ConnectMyPrinterReportingLib
         Catch ex As Exception
         End Try
 
-        'Prüfen, ob Drucker in Profildatei bei dem Beenden der Trayanwendung gesichert werden sollen
+        'Check whether printers should be saved to the profile file when the tray application exits
         If MainApp.AppSettings.AutoBackupPrinterEnvironmentAtLogout And Not MainApp.AppSettings.AutoBackupPrinterEnvironmentPath = "" Then
             If BackupPrinterEnvironmentWorker.IsBusy = False Then
                 BackupPrinterEnvironmentWorker.RunWorkerAsync()

@@ -25,17 +25,17 @@ Module Module1
     End Sub
 
     Sub Main()
-        'Wurde Anwendung bereits mit einem Benutzer gestartet?
+        'Was the application already started with a user?
         Try
             Try
                 If Not My.Application.CommandLineArgs(0).StartsWith("/ELEVATED") Then
                     If My.Application.CommandLineArgs(0).StartsWith("/?") Then
-                        'Nur Hilfe ausgeben, und danach Anwendung beenden.
+                        'Only output help, and then exit the application.
                         ShowHelp()
                         Exit Sub
                     End If
 
-                    'Die Anwendung muss mit Administratorrechten sowie mit der Übergabe des aktuellen Benutzers erneut gestartet werden.
+                    'The application must be restarted with administrator rights and passing the current user.
                     RestartApp()
                     Exit Sub
                 End If
@@ -44,7 +44,7 @@ Module Module1
                 Exit Sub
             End Try
 
-            'Benutzer ermitteln
+            'Determine the user
             Console.WriteLine("Ermittle Benutzer...")
             Dim user As String = ""
             Dim domain As String = ""
@@ -57,7 +57,7 @@ Module Module1
             Catch ex As Exception
             End Try
 
-            'Da die Anwendung mit dem /ELEVATED-Argument ausgeführt wird, hat die Anwendung Adminrechte:
+            'Since the application is run with the /ELEVATED argument, it has admin rights:
             Console.WriteLine("Der aktuelle Benutzer ist Administrator.")
             Console.WriteLine("Nun Berechtigung für Benutzer " & user & " einrichten...")
             IO.File.WriteAllBytes(My.Computer.FileSystem.SpecialDirectories.Temp & "\subinacl.exe", My.Resources.subinacl)
@@ -69,7 +69,7 @@ Module Module1
                 cmdstr = "/service Spooler /grant=" & domain & "\" & user & "=to"
             End If
 
-            'Änderung ausführen
+            'Execute change
             Dim resultstr As String
             resultstr = ExecACLChange(My.Computer.FileSystem.SpecialDirectories.Temp & "\subinacl.exe", cmdstr)
 
@@ -78,7 +78,7 @@ Module Module1
                 Shell(My.Resources.ResetCMD, AppWinStyle.Hide, True)
                 Threading.Thread.Sleep(100)
                 Console.WriteLine("Wiederhole Änderung...")
-                'Änderung nochmals ausführen
+                'Execute change again
                 Dim resultstr2 As String
                 resultstr2 = ExecACLChange(My.Computer.FileSystem.SpecialDirectories.Temp & "\subinacl.exe", cmdstr)
                 If resultstr2.Contains("verweigert") Then

@@ -7,7 +7,7 @@ Imports System.Xml.Serialization
 
 Public Class PrinterEnumerationSerializer
     Public Function LoadQueueFile(ByVal Filename As String) As PrinterQueueInfo
-        'Diese Funktion lädt eine serialisierte Infodatei über einen Drucker
+        'This function loads a serialized info file about a printer
 
         Try
             Dim objStreamReader As New StreamReader(Filename)
@@ -23,7 +23,7 @@ Public Class PrinterEnumerationSerializer
     End Function
 
     Public Function SaveQueueFile(ByVal QueueFile As PrinterQueueInfo, ByVal Filename As String) As Boolean
-        'Diese Funktion speichert eine serialisierte Infodatei über einen Drucker
+        'This function saves a serialized info file about a printer
 
         Try
             Dim XML As New XmlSerializer(QueueFile.GetType)

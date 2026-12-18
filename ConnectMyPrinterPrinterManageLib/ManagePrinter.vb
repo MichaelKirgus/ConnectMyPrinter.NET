@@ -278,7 +278,7 @@ Public Class ManagePrinter
                 Shell("RUNDLL32.EXE PRINTUI.DLL,PrintUIEntry /dd /m " & My.Resources.trenn & PrinterInfo.DriverName & My.Resources.trenn & " /h " & My.Resources.trenn & "x86" & My.Resources.trenn & " /v " & My.Resources.trenn & "Type 3 - User Mode" & My.Resources.trenn & " /q")
             Next
 
-            'Evtl. Reste in Regsitry löschen
+            'Possibly delete leftovers in the registry
             Try
                 My.Computer.Registry.CurrentUser.OpenSubKey _
     ("SOFTWARE\Microsoft\Windows NT\CurrentVersion\Print\Printers", True).DeleteValue(PrinterInfo.ShareName)
@@ -308,7 +308,7 @@ Public Class ManagePrinter
 
     Public Function DeletePrinterRegKeysHKCU(ByVal PrinterEntry As PrinterQueueInfo) As Boolean
 
-        'Evtl. Reste in Registry löschen
+        'Possibly delete leftovers in the registry
         Try
             My.Computer.Registry.CurrentUser.OpenSubKey _
 ("SOFTWARE\Microsoft\Windows NT\CurrentVersion\Print\Printers", True).DeleteValue(PrinterEntry.ShareName)
@@ -360,7 +360,7 @@ Public Class ManagePrinter
 
     Public Function PurgePrinterQueue(ByVal PrinterEntry As PrinterQueueInfo) As Boolean
         Try
-            'Die Lokalen drucker synchron ermitteln
+            'Determine the local printers synchronously
             Dim ll As New List(Of PrintQueueCollection)
 
             Dim ff As New EnumeratePrinters
@@ -378,7 +378,7 @@ Public Class ManagePrinter
                             item2.Purge()
                             success = True
                         Catch ex As Exception
-                            'Evtl. wird Zugriff auf Warteschlange verweigert.
+                            'Access to the queue may be denied.
                         End Try
                     End If
                 Next
@@ -392,7 +392,7 @@ Public Class ManagePrinter
 
     Public Function RetrievePrinterInformation(ByVal PrinterEntry As PrinterQueueInfo) As Boolean
         Try
-            'Die Lokalen drucker synchron ermitteln
+            'Determine the local printers synchronously
             Dim ll As New List(Of PrintQueueCollection)
 
             Dim ff As New EnumeratePrinters
@@ -408,7 +408,7 @@ Public Class ManagePrinter
                             item2.Commit()
                             success = True
                         Catch ex As Exception
-                            'Evtl. wird Zugriff auf Warteschlange verweigert.
+                            'Access to the queue may be denied.
                         End Try
                     End If
                 Next

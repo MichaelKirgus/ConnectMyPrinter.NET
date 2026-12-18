@@ -28,11 +28,11 @@ Public Class ProcessDlg
                 If IO.File.Exists(Environment.SpecialFolder.LocalApplicationData & "\" & AppSettingFile) Then
                     DefaultAppSettings = LoadSettings(Environment.SpecialFolder.LocalApplicationData & "\" & AppSettingFile)
                 Else
-                    'Laden der Einstellungen (über AppData)
+                    'Load the settings (via AppData)
                     If IO.File.Exists(Environment.SpecialFolder.ApplicationData & "\" & AppSettingFile) Then
                         DefaultAppSettings = LoadSettings(Environment.SpecialFolder.ApplicationData & "\" & AppSettingFile)
                     Else
-                        'Laden der Einstellungen aus dem Programmverzeichnis
+                        'Load the settings from the program directory
                         If IO.File.Exists(AppSettingFile) Then
                             DefaultAppSettings = LoadSettings(AppSettingFile)
                         End If
@@ -48,13 +48,13 @@ Public Class ProcessDlg
     Public Function ExecAction(ByVal ActionItem As RemoteFileActions) As Boolean
         Try
             If ActionItem.Action = RemoteFileActionsEnums.ActionEnum.CleanUnusedDrivers Then
-                'unbenutzte Treiberpakete löschen
+                'delete unused driver packages
                 Dim aa As New ConnectMyPrinterPrinterManageLib.PrinterDriverRemover
                 aa.DeleteUnusedDrivers(DefaultAppSettings.PrinterAdminPath)
                 Return True
             End If
             If ActionItem.Action = RemoteFileActionsEnums.ActionEnum.ResetPrinterSettings Then
-                'Druckereinstellungen zurücksetzen
+                'Reset printer settings
                 Dim aa As New ConnectMyPrinterPrinterManageLib.ManagePrinter
                 Dim jj As New PrinterQueueInfo
                 jj.ShareName = ActionItem.CustomData
@@ -69,7 +69,7 @@ Public Class ProcessDlg
                 Return True
             End If
             If ActionItem.Action = RemoteFileActionsEnums.ActionEnum.RunExecCommand Then
-                'Benutzerdefinierter Befehl ausführen
+                'Execute the custom command
                 If DefaultAppSettings.AllowExecuteCustomCommandFromProfileFile Then
                     Shell(ActionItem.CustomData)
                     Return True
@@ -102,7 +102,7 @@ Public Class ProcessDlg
                 Return True
             End If
             If ActionItem.Action = RemoteFileActionsEnums.ActionEnum.SetDefaultPrinter Then
-                'Standarddrucker ändern
+                'Change default printer
                 Try
                     Dim uu As New ConnectMyPrinterPrinterManageLib.ManagePrinter
                     Dim qq As New PrinterQueueInfo
@@ -132,7 +132,7 @@ Public Class ProcessDlg
                 ExecAction(item)
             Next
 
-            'Drucker trennen
+            'Disconnect printer
             For Each item As RemoteFilePrinterDisconnectItem In Profile.DisconnectPrinters
                 Try
                     Dim uu As New ConnectMyPrinterPrinterManageLib.ManagePrinter
@@ -150,7 +150,7 @@ Public Class ProcessDlg
                 ExecAction(item)
             Next
 
-            'Drucker verbinden
+            'Connect printer
             For Each item As RemoteFilePrinterConnectItem In Profile.ConnectPrinters
                 Try
                     Dim uu As New ConnectMyPrinterPrinterManageLib.ManagePrinter
@@ -180,7 +180,7 @@ Public Class ProcessDlg
     End Sub
 
     Public Function LoadSettings(ByVal Filename As String) As AppSettingsClass
-        'Diese Funktion lädt die Einstellungen der Anwendung
+        'This function loads the application settings
 
         Try
             Dim objStreamReader As New StreamReader(Filename)

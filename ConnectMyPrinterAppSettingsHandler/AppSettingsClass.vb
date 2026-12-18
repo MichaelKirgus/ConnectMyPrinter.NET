@@ -8,15 +8,15 @@ Imports ConnectMyPrinterEnumerationLib
 
 <Serializable> Public Class AppSettingsClass
     ''' <summary>
-    ''' Aktiviere das Schreiben von Logs in der Anwendung.
+    ''' Enable writing logs in the application.
     ''' </summary>
     Property EnableLogging As Boolean = False
     ''' <summary>
-    ''' Die Logdatei, in welche die Logeinträge der Anwendung geschrieben werden.
+    ''' The log file into which the application's log entries are written.
     ''' </summary>
     Property LogFile As String = "Log.txt"
     ''' <summary>
-    ''' Der Fenstertitel der Hauptanwendung.
+    ''' The window title of the main application.
     ''' </summary>
     Property WindowTitle As String = "ConnectMyPrinter.NET"
     ''' <summary>
@@ -24,19 +24,19 @@ Imports ConnectMyPrinterEnumerationLib
     ''' </summary>
     Property UserInformation As String = "Bitte geben Sie einen Druckernamen ein."
     ''' <summary>
-    ''' Zusätzliche Informationen für den Endanwender (optional).
+    ''' Additional information for the end user (optional).
     ''' </summary>
     Property AdditionalUserInformation As String = ""
     ''' <summary>
-    ''' Zusätzliche Informationen für den Endanwender, welche im unteren Bereich des Hauptfensters angezeigt werden (optional).
+    ''' Additional information for the end user, which is shown in the lower area of the main window (optional).
     ''' </summary>
     Property AdditionalSupportBottomInformation As String = ""
     ''' <summary>
-    ''' Zusätzliche Informationen für den Endanwender im Über-Fenster der Anwendung (optional).
+    ''' Additional information for the end user in the About window of the application (optional).
     ''' </summary>
     Property AdditionalAboutInformation As String = ""
     ''' <summary>
-    ''' Der Dateipfad zum benutzerdefinierten Logo (JPEG, PNG, GIF, BMP) (optional).
+    ''' The file path to the custom logo (JPEG, PNG, GIF, BMP) (optional).
     ''' </summary>
     Property CompanyLogoImagePath As String = ""
     ''' <summary>
@@ -44,496 +44,496 @@ Imports ConnectMyPrinterEnumerationLib
     ''' </summary>
     Property CompanyLogoImageBase64 As String = ""
     ''' <summary>
-    ''' Die URL, welche im Standardbrowser geöffnet werden soll, wenn auf das benutzerdefinierte Loge geklickt wird (optional).
+    ''' The URL to be opened in the default browser when the custom logo is clicked (optional).
     ''' </summary>
     Property CompanyLogoImageClickURL As String = ""
     ''' <summary>
-    ''' Das Design des Hauptfensters (und einiger Dialogfenster).
+    ''' The design of the main window (and some dialog windows).
     ''' </summary>
     Property WindowStyle As MetroFramework.MetroColorStyle = MetroFramework.MetroColorStyle.Black
     ''' <summary>
-    ''' Das Design des Eingabefeldes für die Druckersuche.
+    ''' The design of the input field for the printer search.
     ''' </summary>
     Property ComboxBoxStyle As MetroFramework.MetroColorStyle = MetroFramework.MetroColorStyle.Black
     ''' <summary>
-    ''' Das Design des TabControls (Lokale Drucker/Gespeicherte Drucker).
+    ''' The design of the TabControl (Local printers/Saved printers).
     ''' </summary>
     Property TabControlStyle As MetroFramework.MetroColorStyle = MetroFramework.MetroColorStyle.Black
     ''' <summary>
-    ''' Das Design der Schaltfläche für das Verbinden des Druckers.
+    ''' The design of the button for connecting the printer.
     ''' </summary>
     Property ButtonControlStyle As MetroFramework.MetroColorStyle = MetroFramework.MetroColorStyle.Black
     ''' <summary>
-    ''' Das Design der ProgressSpinner für die Anzeige von Ladevorgängen.
+    ''' The design of the ProgressSpinner for showing loading processes.
     ''' </summary>
     Property SpinnerControlStyle As MetroFramework.MetroColorStyle = MetroFramework.MetroColorStyle.Black
     ''' <summary>
-    ''' Verhalten, wie mit DPI-Anpassungen in der Anwendung umgegangen werden soll.
+    ''' Behavior of how DPI adjustments should be handled in the application.
     ''' </summary>
     Property MainWindowAutoScaleMode As AutoScaleMode = AutoScaleMode.Font
     ''' <summary>
-    ''' Pfad zu einer benutzerdefinierten RTF-Datei für zusätzliche Informationen für den Endanwender (optional).
+    ''' Path to a custom RTF file for additional information for the end user (optional).
     ''' </summary>
     Property AdditionalUserHelpInformationRTF As String = ""
     ''' <summary>
-    ''' Legt fest, ob bei einem Klick auf die Benutzerinformation die RTF-Datei angezeigt werden soll.
+    ''' Defines whether the RTF file should be shown on a click on the user information.
     ''' </summary>
     Property ShowAdditionalUserHelpOnWindowMouseEnter As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob bei einem Klick auf die TextBox für die Druckersuche die RTF-Datei angezeigt werden soll.
+    ''' Defines whether the RTF file should be shown on a click on the TextBox for the printer search.
     ''' </summary>
     Property ShowAdditionalUserHelpOnTextFieldClick As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob nach Anwendungsstart direkt das Eingabefeld für die Eingabe eines Druckernamens fokussiert werden soll.
+    ''' Defines whether the input field for entering a printer name should be focused directly after the application starts.
     ''' </summary>
     Property FocusPrinternameFieldAtStart As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob ein Endanwender auch bereits während der Suche nach Druckern auf den Printservern einen Druckernamen eingeben darf.
+    ''' Defines whether an end user is allowed to enter a printer name even while the search for printers on the print servers is running.
     ''' </summary>
     Property AllowUserToEnterPrinternameBeforeSearchFinished As Boolean = False
     ''' <summary>
-    ''' Legt fest, in welcher Position das Hauptfenster direkt nach dem Start angezeigt wird.
+    ''' Defines in which position the main window is shown directly after the start.
     ''' </summary>
     Property StartWindowPosition As AppWindowPosition = AppWindowPosition.CenterScreen
     ''' <summary>
-    ''' Legt fest, welche Höhe das Fenster direkt nach dem Start einnimmt.
+    ''' Defines which height the window takes directly after the start.
     ''' </summary>
     Property StartWindowHeight As Integer = 620
     ''' <summary>
-    ''' Legt fest, ob die Anwendung nur im Minimal-Modus gestartet wird, d.h. es können nur Drucker verbunden, aber keine Drucker gelöscht oder die Standardeinstellungen geändert werden.
+    ''' Defines whether the application is started only in minimal mode, i.e. only printers can be connected, but no printers can be deleted or the default settings changed.
     ''' </summary>
     Property StartInMinimalMode As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob ein Endanwender die Anwendung in den normalen Modus versetzen kann, d.h. expandieren, damit auch Druckereinstellungen geändert werden können.
+    ''' Defines whether an end user can switch the application into normal mode, i.e. expand it, so that printer settings can also be changed.
     ''' </summary>
     Property AllowExpandMode As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob das Hauptfenster immer im Vordergrund angezeigt wird.
+    ''' Defines whether the main window is always shown in the foreground.
     ''' </summary>
     Property ShowTopMost As Boolean = False
     ''' <summary>
-    ''' Definiert die verfügbaren Printserver, auf welchen nach Druckern gesucht werden soll.
+    ''' Defines the available print servers on which printers should be searched for.
     ''' </summary>
     Property PrintServers As New List(Of PrintServerItem)
     ''' <summary>
-    ''' Legt die maximale Zeitspanne fest, in welcher die Anwendung nach Druckern auf einem Printserver sucht. Angabe in ms.
+    ''' Defines the maximum time span in which the application searches for printers on a print server. Specified in ms.
     ''' </summary>
     Property MaxPrinterCollectTime As Integer = 10000
     ''' <summary>
-    ''' Legt fest, ob die Suche nach Druckern unterbrochen werden soll, wenn ein Printserver nicht erreichbar ist.
+    ''' Defines whether the search for printers should be interrupted when a print server is not reachable.
     ''' </summary>
     Property CancelCollectionOnPrintServerNotAvailable As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob neben dem Freigabenamen des Druckers zusätzliche Informationen (Beschreibung, Standort, Status) vom Printserver abgerufen werden. Diese Einstellung sollte in größeren Umgebungen deaktiviert werden.
+    ''' Defines whether additional information (description, location, status) is retrieved from the print server in addition to the printer's share name. This setting should be deactivated in larger environments.
     ''' </summary>
     Property CollectAdditionalInformation As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob ein Benutzer nach dem gewünschten Printserver gefragt wird, wenn ein Drucker auf mehreren Printserver angelegt ist.
+    ''' Defines whether a user is asked for the desired print server when a printer is installed on multiple print servers.
     ''' </summary>
     Property AskUserIfMultipleResults As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob eine Abfrage angezeigt werden soll, bevor ein Drucker verbunden wird.
+    ''' Defines whether a prompt should be shown before a printer is connected.
     ''' </summary>
     Property AskUserIfConnectPrinter As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob eine Abfrage angezeigt werden soll, bevor ein Drucker getrennt wird.
+    ''' Defines whether a prompt should be shown before a printer is disconnected.
     ''' </summary>
     Property AskUserIfDisconnectPrinter As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob eine Abfrage angezeigt werden soll, bevor ein Drucker von den gespeicherten Druckern gelöscht wird.
+    ''' Defines whether a prompt should be shown before a printer is deleted from the saved printers.
     ''' </summary>
     Property AskUserIfRemovePrinterFromSavedPrinters As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Anzahl der gefundenen Druckern angezeigt wird.
+    ''' Defines whether the number of found printers is shown.
     ''' </summary>
     Property ShowPrinterCountAfterSearch As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob es möglich ist, einen nicht gefundenen Drucker zu verbinden.
+    ''' Defines whether it is possible to connect a printer that was not found.
     ''' </summary>
     Property AllowUserToConnectToNotCollectedPrinter As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob es möglich ist, einen Drucker vor dem Verbinden als Standarddrucker auszuwählen (CheckBox wird angezeigt).
+    ''' Defines whether it is possible to select a printer as the default printer before connecting it (CheckBox is shown).
     ''' </summary>
     Property AllowUserToSetPrinterToDefaultByConnecting As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die CheckBox für das Setzen des Standarddruckers aktiviert ist.
+    ''' Defines whether the CheckBox for setting the default printer is enabled.
     ''' </summary>
     Property DefaultPrinterOptionActivated As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob das Speichern von Druckern in der Anwendung aktiviert ist.
+    ''' Defines whether saving printers in the application is enabled.
     ''' </summary>
     Property UsePrinterSavingFeature As Boolean = True
     ''' <summary>
-    ''' Legt fest, unter welchem Dateipfad der Cache der gefundenen Druckern angelegt wird. Wenn kein gültiger Dateiname angegeben wird, ist die Cachefunktion deaktiviert.
+    ''' Defines under which file path the cache of the found printers is created. If no valid file name is given, the cache function is deactivated.
     ''' </summary>
     Property CacheFoundPrintersFilepath As String = "%TEMP%\PrinterCache.xml"
     ''' <summary>
-    ''' Legt fest, ob vor der Suche der Drucker zuerst die zwischengespeicherten Drucker für die Druckersuche verwendet werden.
+    ''' Defines whether the cached printers are used first for the printer search before the search.
     ''' </summary>
     Property FirstLoadCachedPrinters As Boolean = False
     ''' <summary>
-    ''' Definiert eine feste Zeichenfolge, mit welcher jede Druckerbezeichnung beginnt.
+    ''' Defines a fixed string with which every printer designation begins.
     ''' </summary>
     Property FixedPrefix As String = ""
     ''' <summary>
-    ''' Definiert, ab welcher Anzahl von Zeichen dem Anwender Ergebnisse vorgeschlagen werden.
+    ''' Defines from how many characters onward results are suggested to the user.
     ''' </summary>
     Property AutoCompleteCount As Integer = 5
     ''' <summary>
-    ''' Definiert, ob dem Benutzer ab einer Anzahl von n Elemente Ergebnisse angezeigt werden.
+    ''' Defines whether results are shown to the user from a number of n elements onward.
     ''' </summary>
     Property AutoCompleteCountEnable As Boolean = False
     ''' <summary>
-    ''' Definiert, wie viele Elemente dem Benutzer in den Vorschlägen angezeigt werden.
+    ''' Defines how many elements are shown to the user in the suggestions.
     ''' </summary>
     Property AutoCompleteMaxVisibleItems As Integer = 20
     ''' <summary>
-    ''' Definiert, wie groß der Speicher für gefundene Drucker ist. Falls mehr Drucker gefunden wurden, werden alle Drucker über dieser Anzahl ignoriert.
+    ''' Defines how large the memory for found printers is. If more printers were found, all printers above this number are ignored.
     ''' </summary>
     Property SearchCount As Integer = 5
     ''' <summary>
-    ''' Definiert, ob die Groß/Kleinschreibung bei der Suche nach einem Drucker beachtet werden soll.
+    ''' Defines whether case sensitivity should be considered when searching for a printer.
     ''' </summary>
     Property IgnoreUpperLowerCase As Boolean = True
     ''' <summary>
-    ''' Definiert, ob bei einem direkten (einzigen) Treffer der Drucker direkt verbunden werden soll.
+    ''' Defines whether the printer should be connected directly on a direct (single) match.
     ''' </summary>
     Property AutoConnectPrinterIfExactResult As Boolean = False
     ''' <summary>
-    ''' Wenn ein bereits bestehender Drucker verbunden werden soll wird dieser neu verbunden (getrennt + verbunden).
+    ''' If an already existing printer should be connected, it is reconnected (disconnected + connected).
     ''' </summary>
     Property DeletePrinterIfExists As Boolean = True
     ''' <summary>
-    ''' Der Endanwender ist in der Lage, über die Oberfläche die Anwendungseinstellungen aufzurufen.
+    ''' The end user is able to open the application settings via the user interface.
     ''' </summary>
     Property AllowUserToChangeSettings As Boolean = True
     ''' <summary>
-    ''' Der Endanwender ist nur dann in der Lage, die Anwendungseinstellungs-Konsole aufzurufen, wenn er administrative Berechtigungen besitzt.
+    ''' The end user is only able to open the application settings console if they have administrator privileges.
     ''' </summary>
     Property AllowUserToChangeSettingsOnlyWithElevatedRights As Boolean = False
     ''' <summary>
-    ''' Die Anwendungseinstellungen können dauerhaft gespeichert werden.
+    ''' The application settings can be saved permanently.
     ''' </summary>
     Property AllowUserToSaveSettings As Boolean = True
     ''' <summary>
-    ''' Definiert, ob für das lokale Löschen von Druckern administrative Berechtigungen notwendig sind.
+    ''' Defines whether administrator privileges are necessary for locally deleting printers.
     ''' </summary>
     Property LocalActionsNeedElevation As Boolean = True
     ''' <summary>
-    ''' Definiert, ob für das Starten/Stoppen der Druckerwarteschlange administrative Berechtigungen notwendig sind.
+    ''' Defines whether administrator privileges are necessary for starting/stopping the print queue.
     ''' </summary>
     Property PrinterSpoolerRestartNeedElevation As Boolean = True
     ''' <summary>
-    ''' Definiert, ob für administrative Prozesse abweichende Benutzerdaten verwendet werden sollen.
+    ''' Defines whether different user credentials should be used for administrative processes.
     ''' </summary>
     Property EnableElevationBypass As Boolean = False
     ''' <summary>
-    ''' Definiert die Arbeitsgruppe/Domäne, welche für die Anmeldung für den administrativen Prozess verwendet werden soll.
+    ''' Defines the workgroup/domain to be used for logging on for the administrative process.
     ''' </summary>
     Property ElevationBypassDomain As String = "WORKGROUP"
     ''' <summary>
-    ''' Definiert den Benutzernamen, welcher für die Anmeldung für den administrativen Prozess verwendet werden soll.
+    ''' Defines the user name to be used for logging on for the administrative process.
     ''' </summary>
     Property ElevationBypassUsername As String = ""
     ''' <summary>
-    ''' Definiert das Kennwort, welches für die Anmeldung für den administrativen Prozess verwendet werden soll.
+    ''' Defines the password to be used for logging on for the administrative process.
     ''' </summary>
     Property ElevationBypassPassword As String = ""
     ''' <summary>
-    ''' Definiert, ob ein Treiber neben dem Löschen über die Windows-APIs auch zusätzlich Low-Level in der Registry sowie im Spooler-Verzeichnis gelöscht werden soll. Diese Funktion ist nur sinnvoll, wenn der Benutzer administrative Berechtigungen hat.
+    ''' Defines whether a driver should be deleted low-level in the registry and in the spooler directory in addition to deletion via the Windows APIs. This function is only meaningful if the user has administrator privileges.
     ''' </summary>
     Property DeletePrinterDriverLowLevel As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob vom Installationsprogramm Schreibrechte auf den Spool-Registryzweig eingerichtet wurden. Somit kann das Löschen der Treiber in der Registry ohne administrative Berechtigungen erfolgen.
+    ''' Defines whether write permissions on the spool registry branch were set up by the installer. Thus the drivers can be deleted in the registry without administrator privileges.
     ''' </summary>
     Property LocalMachineRegistryPermission As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob auch Druckereinstellungen des Treibers auf dem Client gelöscht werden sollen, wenn der Drucker gelöscht wird.
+    ''' Defines whether the driver's printer settings on the client should also be deleted when the printer is deleted.
     ''' </summary>
     Property DeleteLocalMachinePartOnUserPrinterDelete As Boolean = False
     ''' <summary>
-    ''' Definiert den PrinterAdminScripts-Pfad. Unter einer deutschsprachigen Windows-Version ist dies "C:\Windows\System32\Printing_Admin_Scripts\de-DE"
+    ''' Defines the PrinterAdminScripts path. On a German-language Windows version this is "C:\Windows\System32\Printing_Admin_Scripts\de-DE"
     ''' </summary>
     Property PrinterAdminPath As String = "C:\Windows\System32\Printing_Admin_Scripts\de-DE"
     ''' <summary>
-    ''' Definiert, ob auch das Treiberpaket nach dem Entfernen des Druckers gelöscht werden soll.
+    ''' Defines whether the driver package should also be deleted after the printer is removed.
     ''' </summary>
     Property CleanPrinterDriverPackagesAtPrinterRemove As Boolean = False
     ''' <summary>
-    ''' Definiert, ob auch das Treiberpaket nach dem Entfernen des Druckertreibers gelöscht werden soll.
+    ''' Defines whether the driver package should also be deleted after the printer driver is removed.
     ''' </summary>
     Property CleanPrinterDriverPackagesAtPrinterDriverRemove As Boolean = True
     ''' <summary>
-    ''' Definiert, ob auch das Treiberpaket nach dem Entfernen des Druckers gelöscht werden soll.
+    ''' Defines whether the driver package should also be deleted after the printer is removed.
     ''' </summary>
     Property RestartPrintSpoolerAtPrinterRemove As Boolean = True
     ''' <summary>
-    ''' Definiert, ob alle nicht genutzten Treiberpakete nach dem Entfernen des Druckers gelöscht werden sollen.
+    ''' Defines whether all unused driver packages should be deleted after the printer is removed.
     ''' </summary>
     Property CleanLostPrinterDriverItemsAtPrinterRemove As Boolean = True
     ''' <summary>
-    ''' Definiert, ob alle nicht genutzten Treiberpakete nach dem Entfernen des Druckertreibers gelöscht werden sollen.
+    ''' Defines whether all unused driver packages should be deleted after the printer driver is removed.
     ''' </summary>
     Property CleanLostPrinterDriverItemsAtPrinterDriverRemove As Boolean = True
     ''' <summary>
-    ''' Definiert, ob die Anwendung für das Low-Level-Entfernen zwangsweise nur mit Administrator-Berechtigungen gestartet werden kann.
+    ''' Defines whether the application for low-level removal can only be started with administrator privileges (mandatory).
     ''' </summary>
     Property ForceAdministratorRightsOnForceDelete As Boolean = False
     ''' <summary>
-    ''' Definiert, in welcher XML-Datei die gespeicherten Drucker abgelegt werden.
+    ''' Defines in which XML file the saved printers are stored.
     ''' </summary>
     Property SavedPrintersProfileFile As String = ""
     ''' <summary>
-    ''' Definiert, ob die Hauptanwendung lokale Drucker anzeigt (oder nur verbundene Netzwerkdrucker).
+    ''' Defines whether the main application shows local printers (or only connected network printers).
     ''' </summary>
     Property ShowLocalPrinters As Boolean = True
     ''' <summary>
-    ''' Definiert eine String-Collection von Druckernamen, welche nicht in der Hauptanwendung angezeigt werden.
+    ''' Defines a string collection of printer names that are not shown in the main application.
     ''' </summary>
     Property HiddenPrinterList As List(Of String)
     ''' <summary>
-    ''' Definiert eine Prüfung während dem Start der Hauptanwendung, um zu erkennen, ob der Benutzer die Berechtigung zum Steuern der Druckerwarteschlange hat. Falls dies der Fall ist, wird für den Start/Stopp der Druckerwarteschlange keine UAC-Meldung mehr angezeigt.
+    ''' Defines a check during the start of the main application to determine whether the user has the permission to control the print queue. If this is the case, no UAC prompt is shown anymore for starting/stopping the print queue.
     ''' </summary>
     Property CheckUserSpoolerPermissions As Boolean = False
     ''' <summary>
-    ''' Definiert, ob die Anwendung während der Ausführung laufend auf neue Drucker prüft.
+    ''' Defines whether the application continuously checks for new printers while running.
     ''' </summary>
     Property AlwaysCheckForNewPrinters As Boolean = True
     ''' <summary>
-    ''' Definiert den Abfrageintervall (ms), in welchem die Anwendung während der Ausführung laufend auf neue Drucker prüft.
+    ''' Defines the polling interval (ms) at which the application continuously checks for new printers while running.
     ''' </summary>
     Property AlwaysCheckForNewPrintersInterval As Integer = 2000
     ''' <summary>
-    ''' Definiert die Aktion, welche ausgeführt wird, wenn ein Anwender einen Doppelkick auf einen Druckereintrag in der Hauptanwendung ausführt.
+    ''' Defines the action that is executed when a user double-clicks a printer entry in the main application.
     ''' </summary>
     Property DoubleClickActionOnPrinterItem As DoubleClickActionOnPrinterItemAction = DoubleClickActionOnPrinterItemAction.ShowPrinterDriverSettingsDialog
     ''' <summary>
-    ''' Legt fest, ob in den Steuerschaltflächen der Hauptanwendung die Schaltfläche für den Neustart der Druckerwarteschlange angezeigt wird.
+    ''' Defines whether the button for restarting the print queue is shown in the control buttons of the main application.
     ''' </summary>
     Property ShowRestartPrinterQueueButton As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob ein Anwender einen lokalen Drucker löschen darf.
+    ''' Defines whether a user is allowed to delete a local printer.
     ''' </summary>
     Property AllowUserDeleteLocalPrinter As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Anwendung für das Low-Level-Entfernen auch optional ohne Administrator-Berechtigungen gestartet werden kann.
+    ''' Defines whether the application for low-level removal can optionally also be started without administrator privileges.
     ''' </summary>
     Property AllowForceDeletePrinterStartWithoutAdminRights As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Anwendung für das Low-Level-Entfernen bei einem Start ohne Administrator-Berechtigungen eine Warnmeldung anzeigt.
+    ''' Defines whether the application for low-level removal shows a warning message when started without administrator privileges.
     ''' </summary>
     Property ShowForceDeletePrinterNonAdminMessageAtStart As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Anwendung für das Löschen aller Drucker auch ohne Administrator-Berechtigungen gestartet werden kann.
+    ''' Defines whether the application for deleting all printers can also be started without administrator privileges.
     ''' </summary>
     Property AllowDeleteAllPrintersStartWithoutAdminRights As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Hauptanwendung benutzerdefinierte RTF-Dateien für bestimmte Treibernamen anzeigt.
+    ''' Defines whether the main application shows custom RTF files for certain driver names.
     ''' </summary>
     Property ShowDriverNotifications As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob Steuerschaltflächen in der Hauptanwendung angezeigt werden, welche eine Druckersuche in einer großen Listenansicht ermöglicht.
+    ''' Defines whether control buttons are shown in the main application that enable a printer search in a large list view.
     ''' </summary>
     Property ShowAdvancedPrinterListButton As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Hauptanwendung im administrativen Kontextmenü einen Eintrag für den Start der Windows-Druckerverwaltung anzeigt.
+    ''' Defines whether the main application shows an entry for starting the Windows printer management in the administrative context menu.
     ''' </summary>
     Property ShowPrintManagementCenterEntry As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Hauptanwendung im administrativen Kontextmenü einen Eintrag für den Start der Low-Level-Entfernen-Anwendung anzeigt.
+    ''' Defines whether the main application shows an entry for starting the low-level removal application in the administrative context menu.
     ''' </summary>
     Property ShowForceDeletePrinterEntry As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Hauptanwendung im administrativen Kontextmenü einen Eintrag für die Einstellungskonsole anzeigt.
+    ''' Defines whether the main application shows an entry for the settings console in the administrative context menu.
     ''' </summary>
     Property ShowAppSettingsConsoleEntry As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Hauptanwendung bei jedem Vorgang einen Lade-Kreis anzeigt.
+    ''' Defines whether the main application shows a loading circle for every operation.
     ''' </summary>
     Property ShowProgressCircleOnEvents As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob der Standarddrucker immer ganz oben in der Liste anzeigt werden soll.
+    ''' Defines whether the default printer should always be shown at the very top of the list.
     ''' </summary>
     Property ShowDefaultPrinterAlwaysOnTop As Boolean = True
     ''' <summary>
-    ''' Legt alle Treiberinformationen fest, bei welchen eine benutzerdefinierte RTF-Datei angezeigt wird. (Nach dem Verbinden eines Druckers)
+    ''' Defines all driver information for which a custom RTF file is shown. (After connecting a printer)
     ''' </summary>
     Property DriverNotifications As List(Of DriverNotifications)
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Beenden der Trayanwendung angezeigt wird.
+    ''' Defines whether an entry for exiting the tray application is shown in the context menu of the tray application.
     ''' </summary>
     Property ShowExitEntryInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Starten der Hauptanwendung angezeigt wird.
+    ''' Defines whether an entry for starting the main application is shown in the context menu of the tray application.
     ''' </summary>
     Property ShowManagePrintersEntryInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im oberen Bereich des Kontextmenüs der Trayanwendung das benutzerdefinierte Logo angezeigt wird.
+    ''' Defines whether the custom logo is shown in the upper area of the context menu of the tray application.
     ''' </summary>
     Property ShowCompanyLogoInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Aktualisieren der Druckerauflistung angezeigt wird. Dies startet die Trayanwendung neu.
+    ''' Defines whether an entry for refreshing the printer listing is shown in the context menu of the tray application. This restarts the tray application.
     ''' </summary>
     Property ShowRefreshEntryInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob das Kontextmenü der Trayanwendung in einem klassischen Design angezeigt wird.
+    ''' Defines whether the context menu of the tray application is shown in a classic design.
     ''' </summary>
     Property ShowClassicTrayMenuStyleInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob ein Doppelklick auf das Trayicon die Hauptanwendung starten soll.
+    ''' Defines whether a double-click on the tray icon should start the main application.
     ''' </summary>
     Property DoubleClickOnTrayIconStartsMainApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Entfernen/Trennen des Druckers angezeigt werden soll. (Bei jedem Drucker im Untermenü)
+    ''' Defines whether an entry for removing/disconnecting the printer should be shown in the context menu of the tray application. (For each printer in the submenu)
     ''' </summary>
     Property ShowDeletePrinterEntryInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Ändern der Standarddruckereinstellungen angezeigt werden soll. (Bei jedem Drucker im Untermenü)
+    ''' Defines whether an entry for changing the default printer settings should be shown in the context menu of the tray application. (For each printer in the submenu)
     ''' </summary>
     Property ShowChangeDefaultPrinterDriverSettingsEntryInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für das Öffnen der Gerätewebseite (analog Freigabename) im Standardbrowser angezeigt werden soll. (Bei jedem Drucker im Untermenü)
+    ''' Defines whether an entry for opening the device web page (analogous to the share name) in the default browser should be shown in the context menu of the tray application. (For each printer in the submenu)
     ''' </summary>
     Property ShowOpenPrinterWebsiteEntryInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für den Neustart der Druckerwarteschlange angezeigt werden soll.
+    ''' Defines whether an entry for restarting the print queue should be shown in the context menu of the tray application.
     ''' </summary>
     Property ShowRestartPrinterServiceEntryInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein Eintrag für die Sicherung der Druckerumgebung angezeigt werden soll.
+    ''' Defines whether an entry for backing up the printer environment should be shown in the context menu of the tray application.
     ''' </summary>
     Property ShowBackupPrinterEnvironmentEntryInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung direkt nach der Installation der Anwendung gestartet werden soll.
+    ''' Defines whether the tray application should be started directly after the application installation.
     ''' </summary>
     Property ShowTrayAppAfterInstall As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob auch die lokalen Drucker in dem Kontextmenü der Trayanwendung aufgeführt werden sollen.
+    ''' Defines whether the local printers should also be listed in the context menu of the tray application.
     ''' </summary>
     Property ShowLocalPrintersInTrayApp As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung sichtbar im Infobereich der Taskleiste sein soll. (Sonst wird diese versteckt nur als Prozess ausgeführt)
+    ''' Defines whether the tray application should be visible in the notification area of the taskbar. (Otherwise it is run hidden, only as a process)
     ''' </summary>
     Property ShowTrayAppIcon As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung mittels eines Icon-Overlays im Tray den aktuellen Status des Standard-Druckers anzeigt.
+    ''' Defines whether the tray application shows the current status of the default printer via an icon overlay in the tray.
     ''' </summary>
     Property ShowDefaultPrinterStateInTrayAppOverlay As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung vor dem Anzeigen des Kontextmenüs prüft, ob die Windows-Druckerwarteschlange gestartet ist. Falls nicht, wird eine Warnmeldung angezeigt.
+    ''' Defines whether the tray application checks whether the Windows print spooler is started before showing the context menu. If not, a warning message is shown.
     ''' </summary>
     Property ShowWarningMessageIfPrintSpoolerIsNotRunningInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt fest, in welchem Intervall die Trayanwendung den Status des Standard-Druckers ausliest und mittels Overlay in Tray-Icon anzeigt (ms).
+    ''' Defines at which interval the tray application reads the status of the default printer and shows it via overlay in the tray icon (ms).
     ''' </summary>
     Property DefaultPrinterStateInTrayAppOverlayPollInterval As Integer = 10000
     ''' <summary>
-    ''' Legt fest, wie lange gewartet wird, bis nach dem Start der Trayanwendung der Status des Standarddruckers das erste Mal ausgelesen wird (ms).
+    ''' Defines how long to wait until the status of the default printer is read for the first time after the tray application starts (ms).
     ''' </summary>
     Property DefaultPrinterStateInTrayAppOverlayPollDelay As Integer = 20000
     ''' <summary>
-    ''' Legt fest, wie lange auf einen Shell bzw. API-Befehl gewartet werden soll.
+    ''' Defines how long to wait for a shell or API command.
     ''' </summary>
     Property MaxPrinterAPIShellTimout As Integer = 30000
     ''' <summary>
-    ''' Legt fest, on die Anwendung auf Remote-Profildateien reagieren soll.
+    ''' Defines whether the application should react to remote profile files.
     ''' </summary>
     Property UseTracePathFeature As Boolean = False
     ''' <summary>
-    ''' Legt fest, in welchem Pfad die Anwendung auf Remote-Profildateien reagieren soll.
+    ''' Defines in which path the application should react to remote profile files.
     ''' </summary>
     Property ActionsTracePath As String = "%TEMP%\PrinterActions"
     ''' <summary>
-    ''' Legt fest, in welchem Pfad der Profileditor sowie die Konsolenanwendung Remote-Profildateien generieren soll. Der Pfad muss mit "\" starten, da dieser Pfad direkt nach dem Hostnamen angefügt wird.
+    ''' Defines in which path the profile editor and the console application should generate remote profile files. The path must start with "\" since this path is appended directly after the hostname.
     ''' </summary>
     Property ActionsTraceAdminPath As String = "\c$\%TEMP%\PrinterActions"
     ''' <summary>
-    ''' Legt fest, on die Trayanwendung beim Start auf nicht ausgeführte Remote-Profildateien prüfen und diese ausführen soll.
+    ''' Defines whether the tray application should check for not-yet-executed remote profile files at start and execute them.
     ''' </summary>
     Property ProcessActionsOnTrayStart As Boolean = True
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung die Druckerumgebung beim Tray-Anwendungsstart sichern soll.
+    ''' Defines whether the tray application should save the printer environment at tray application start.
     ''' </summary>
     Property AutoBackupPrinterEnvironmentAtStartup As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung die Druckerumgebung bei der Abmeldung des Benutzers sichern soll.
+    ''' Defines whether the tray application should save the printer environment when the user logs off.
     ''' </summary>
     Property AutoBackupPrinterEnvironmentAtLogout As Boolean = False
     ''' <summary>
-    ''' Legt fest, ob die Trayanwendung die Cache-Datei für die Offline-Funktionalität (z.B. über VPN) erstellen soll.
+    ''' Defines whether the tray application should create the cache file for the offline functionality (e.g. via VPN).
     ''' </summary>
     Property AutoGeneratePrinterCacheIfServerIsReachable As Boolean = False
     ''' <summary>
-    ''' Legt fest, welchen Hostname bzw. IP die Trayanwendung pingt, um zu prüfen, ob die Cache-Datei aktualisiert werden soll. Wird nur genutzt, wenn "AutoGeneratePrinterCacheIfServerIsReachable" gesetzt ist. Bei einer leeren Zeichnfolge wird der Cache in jedem Fall aktualisiert.
+    ''' Defines which hostname or IP the tray application pings to check whether the cache file should be updated. Only used when "AutoGeneratePrinterCacheIfServerIsReachable" is set. With an empty string the cache is updated in any case.
     ''' </summary>
     Property AutoGeneratePrinterCacheProbeServer As String = ""
     ''' <summary>
-    ''' Legt den Timeout fest, wie lange auf eine Antwort des Servers für die Hintergrund-Aktualisierung gewartet wird. Wird nur genutzt, wenn "AutoGeneratePrinterCacheIfServerIsReachable" gesetzt ist.
+    ''' Defines the timeout for how long to wait for a server response for the background update. Only used when "AutoGeneratePrinterCacheIfServerIsReachable" is set.
     ''' </summary>
     Property AutoGeneratePrinterCacheProbeServerTimeout As Integer = 1000
     ''' <summary>
-    ''' Legt fest, wie lange nach dem Start der Tray-Anwendung gewartet wird, bis die Prüfung des Pings ausgeführt wird und ggf. der Cache aktualisiert wird.
+    ''' Defines how long to wait after the tray application starts until the ping check is performed and the cache is updated if necessary.
     ''' </summary>
     Property AutoGeneratePrinterCacheDelay As Integer = 60000
     ''' <summary>
-    ''' Legt fest, ob im Kontextmenü der Trayanwendung ein zusätzlicher benutzerdefinierter Menüeintrag angezeigt werden soll, welcher einen benutzerdefinierten Shell-Befehl mit Benutzerrechten ausführt.
+    ''' Defines whether an additional custom menu entry that executes a custom shell command with user rights should be shown in the context menu of the tray application.
     ''' </summary>
     Property ShowAdditionalCustomMenuEntryInTrayApp As Boolean = False
     ''' <summary>
-    ''' Legt den Text bzw. die Bezeichnung fest, welcher für den zusätzlichen benutzerdefinierter Menüeintrag im Kontextmenü eingezeigt werden soll.
+    ''' Defines the text or designation to be shown for the additional custom menu entry in the context menu.
     ''' </summary>
     Property AdditionalCustomMenuEntryText As String = ""
     ''' <summary>
-    ''' Legt das Icon/Symbol fest, welcher für den zusätzlichen benutzerdefinierter Menüeintrag im Kontextmenü eingezeigt werden soll. Als Text wird eine Base64-Codierte Zeichenfolge erwartet.
+    ''' Defines the icon/symbol to be shown for the additional custom menu entry in the context menu. As text, a Base64-encoded string is expected.
     ''' </summary>
     Property AdditionalCustomMenuEntryIconBase64 As String = ""
     ''' <summary>
-    ''' Legt den Befehl fest, welcher für den zusätzlichen benutzerdefinierter Menüeintrag im Kontextmenü bei einm Klick ausgeführt werden soll.
+    ''' Defines the command to be executed on a click for the additional custom menu entry in the context menu.
     ''' </summary>
     Property AdditionalCustomMenuEntryShellCommand As String = ""
     ''' <summary>
-    ''' Legt fest, ob der generische Shell-Befehl zum Ausführen des Befehls verwendet werden soll (False) oder ob eine alternative Methode zum Start verwendet wird (True).
+    ''' Defines whether the generic shell command should be used to execute the command (False) or whether an alternative start method is used (True).
     ''' </summary>
     Property AdditionalCustomMenuEntryUseAlternativeShellExecMode As Boolean = False
     ''' <summary>
-    ''' Legt den Pfad fest, in welcher die Trayanwendung die Druckerumgebung sichert.
+    ''' Defines the path in which the tray application saves the printer environment.
     ''' </summary>
     Property AutoBackupPrinterEnvironmentPath As String = ""
     ''' <summary>
-    ''' Legt den ersten Teil des Dateinamens für die Sicherung fest. Syntax ist hierbei FilenameStart_%Hostname%.prpr
+    ''' Defines the first part of the file name for the backup. The syntax here is FilenameStart_%Hostname%.prpr
     ''' </summary>
     Property AutoBackupPrinterEnvironmentFilenameBegin As String = ""
     ''' <summary>
-    ''' Definiert, ob bei einer entfernen Abfrage der installierten/verbundenen Drucker die lokalen Drucker ignoriert werden.
+    ''' Defines whether the local printers are ignored when removing the installed/connected printers.
     ''' </summary>
     Property IgnoreLocalPrintersAtRemoteFetching As Boolean = True
     ''' <summary>
-    ''' Definiert, ob bei einer Sicherung der installierten/verbundenen Drucker die lokalen Drucker ignoriert werden.
+    ''' Defines whether the local printers are ignored when backing up the installed/connected printers.
     ''' </summary>
     Property IgnoreLocalPrintersAtAutoBackup As Boolean = True
     ''' <summary>
-    ''' Definiert, ob beim Reporting der installierten/verbundenen Drucker die lokalen Drucker ignoriert werden.
+    ''' Defines whether the local printers are ignored when reporting the installed/connected printers.
     ''' </summary>
     Property IgnoreLocalPrintersAtReporting As Boolean = True
     ''' <summary>
-    ''' Definiert, ob beim Start der Trayanwendung Reports über die verbundenen Drucker auf einer zentralen Freigabe generiert werden.
+    ''' Defines whether reports about the connected printers on a central share are generated when the tray application starts.
     ''' </summary>
     Property UseReportingFeature As Boolean = False
     ''' <summary>
-    ''' Definiert, in welchen Pfad die Reports über die verbundenen Drucker auf einer zentralen Freigabe generiert werden.
+    ''' Defines in which path the reports about the connected printers on a central share are generated.
     ''' </summary>
     Property ReportingPath As String = ""
     ''' <summary>
-    ''' Definiert Benutzer, welche für die Reports über die verbundenen Drucker auf einer zentralen Freigabe ausgenommen sind.
+    ''' Defines users who are exempted from the reports about the connected printers on a central share.
     ''' </summary>
     Property ReportingUserBlacklist As String = ""
     ''' <summary>
-    ''' Definiert, ob es über eine Profildatei möglich ist, einen benutzerdefinierten Shell-Befehl auszuführen.
+    ''' Defines whether it is possible to execute a custom shell command via a profile file.
     ''' </summary>
     Property AllowExecuteCustomCommandFromProfileFile As Boolean = True
 
     ''' <summary>
-    ''' Definiert die Standardaktion bei einem Doppelklick auf einen Druckereintrag in der Hauptanwendung.
+    ''' Defines the default action on a double-click on a printer entry in the main application.
     ''' </summary>
     Public Enum DoubleClickActionOnPrinterItemAction
 
@@ -545,7 +545,7 @@ Imports ConnectMyPrinterEnumerationLib
     End Enum
 
     ''' <summary>
-    ''' Definiert die Startposition des Hauptfensters der Hauptanwendung.
+    ''' Defines the start position of the main window of the main application.
     ''' </summary>
     Public Enum AppWindowPosition As Integer
         CenterScreen = 0

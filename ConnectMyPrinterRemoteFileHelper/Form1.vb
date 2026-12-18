@@ -36,7 +36,7 @@ Public Class Form1
                 End If
             Next
             If IO.File.Exists(RemoteFilePath) Then
-                'Aktionen ausführen, Anwendung nicht im Audit-Modus öffnen...
+                'Execute actions, do not open the application in audit mode...
                 Dim kk As New ProcessDlg
                 kk.RemoteFilePath = RemoteFilePath
                 kk.Show()
@@ -51,11 +51,11 @@ Public Class Form1
 
     Public Sub LoadSettingsFile()
         'Lade Anwendungseinstellungen
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Laden der Einstellungen (im Programmverzeichnis oder über Befehlszeile)
+        'Load the settings (in the program directory or via command line)
         AppSettings = MainApp.LoadSettings(AppSettingFile)
     End Sub
 

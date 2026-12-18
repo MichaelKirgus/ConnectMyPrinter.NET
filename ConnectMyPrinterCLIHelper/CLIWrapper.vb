@@ -96,7 +96,7 @@ Public Class CLIWrapper
 
     Public Sub LoadSettingsFile()
         'Lade Anwendungseinstellungen
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
@@ -105,7 +105,7 @@ Public Class CLIWrapper
 
     Public Function LoadAppSettingsInternal() As Boolean
         Try
-            'Laden der Einstellungen (im Programmverzeichnis oder über Befehlszeile)
+            'Load the settings (in the program directory or via command line)
             AppSettings = MainForm.LoadSettings(AppSettingFile)
             AppSettings.UseTracePathFeature = True
             MainForm.AppSettings = AppSettings
@@ -538,7 +538,7 @@ Public Class CLIWrapper
             End If
 
             If CLIAction = CLIActionEnum.RemoveLocalPrinters Then
-                'Drucker trennen
+                'Disconnect printer
                 PostVerboseText("Selected action: Disconnect local printer")
                 For Each item As RemoteFilePrinterDisconnectItem In DisconnectPrinterCollection
                     PostVerboseText("Processing Item " & item.PrinterName)

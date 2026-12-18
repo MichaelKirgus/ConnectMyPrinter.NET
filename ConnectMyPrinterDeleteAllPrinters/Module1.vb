@@ -25,11 +25,11 @@ Module Module1
         Console.WriteLine(MLangHelper.GetCultureString("ConnectMyPrinterDeleteAllPrinters.TranslatedStrings", GetType(Module1), MCultureInf, "LoadEnvStr", ""))
         Console.WriteLine(MLangHelper.GetCultureString("ConnectMyPrinterDeleteAllPrinters.TranslatedStrings", GetType(Module1), MCultureInf, "LoadSettingsFileStr", ""))
 
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Befehlszeilenparameter prüfen
+        'Check command-line parameters
         For Each argument In My.Application.CommandLineArgs
             If argument.StartsWith("/SETTINGS|") Then
                 AppSettingFile = argument.Split("|")(1)
@@ -37,7 +37,7 @@ Module Module1
         Next
         AppSettings = FormModule.LoadSettings(AppSettingFile)
 
-        'Prüfen, ob aktueller User Adminrechte hat...
+        'Check whether the current user has admin rights...
         Try
             If AdminCheck.IsAdmin = False Then
                 If AppSettings.AllowDeleteAllPrintersStartWithoutAdminRights = False Then
@@ -50,7 +50,7 @@ Module Module1
                 DeleteAllPrinters()
             End If
         Catch ex As Exception
-            'Es ist zu einem Fehler kommen, da der Benutzer keine Adminrechte hat.
+            'An error occurred because the user does not have admin rights.
 
             If AppSettings.AllowDeleteAllPrintersStartWithoutAdminRights = False Then
                 Console.WriteLine(MLangHelper.GetCultureString("ConnectMyPrinterDeleteAllPrinters.TranslatedStrings", GetType(Module1), MCultureInf, "ExecWithoutAdminStr", ""))

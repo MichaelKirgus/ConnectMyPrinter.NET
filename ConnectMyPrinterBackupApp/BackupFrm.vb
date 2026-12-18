@@ -30,11 +30,11 @@ Public Class BackupFrm
     Dim ShowNotifys As Boolean = False
 
     Private Sub BackupFrm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        'Korrekte AppSettings-Datei laden
+        'Load the correct AppSettings file
         Dim MUIHelper As New MUISettingsHandler
         AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-        'Befehlszeilenparameter prüfen
+        'Check command-line parameters
         For Each argument In My.Application.CommandLineArgs
             If argument.StartsWith("/SETTINGS|") Then
                 AppSettingFile = argument.Split("|")(1)
@@ -57,7 +57,7 @@ Public Class BackupFrm
         Dim BWork As New BackupWorker
 
         If BackupFilePath = "" Then
-            'Es wurde keine Backupdatei übergeben, Auswahl für Profildatei anzeigen
+            'No backup file was passed, show selection for profile file
             SaveFileDialog1.ShowDialog()
 
             If SaveFileDialog1.FileName = "" Then
@@ -79,13 +79,13 @@ Public Class BackupFrm
             If Not SaveFileDialog1.FileName = "" Then
                 BWork.BackupFilePath = SaveFileDialog1.FileName
                 BWork.PrinterSettingsFolder = FolderBrowserDialog1.SelectedPath
-                'Es wurde eine Datei angegeben, sichern...
+                'A file was specified, backing up...
                 BackgroundWorker1.RunWorkerAsync(BWork)
             Else
                 Application.Exit()
             End If
         Else
-            'Es wurde eine Datei für die Sicherung übergeben, führe alle Aktionen ohne GUI aus...
+            'A file for the backup was passed, executing all actions without GUI...
             Silent = True
             BWork.BackupFilePath = BackupFilePath
             BWork.PrinterSettingsFolder = PrinterSettingsBackupPath
@@ -124,7 +124,7 @@ Public Class BackupFrm
             Dim Success As Boolean
             Success = RemoteFileService.CreateMultiplePrinterRemoteFile(BWork.BackupFilePath, ConnectedPrinters)
 
-            'Prüfen, ob zusätzlich alle Druckereinstellungen serialisiert werden sollen
+            'Check whether all printer settings should additionally be serialized
             If Not BWork.PrinterSettingsFolder = "" Then
                 For Each item As PrinterQueueInfo In LocalPrinters
                     item.Name = item.ShareName

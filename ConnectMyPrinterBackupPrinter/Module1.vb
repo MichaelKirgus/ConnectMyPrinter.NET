@@ -10,17 +10,17 @@ Module Module1
     Sub Main()
         Console.WriteLine("Lade Umgebung...")
         Console.WriteLine("Lade Einstellungsdatei...")
-        'Laden der Einstellungen für alle Benutzer
+        'Load the settings for all users
         If IO.File.Exists(My.Computer.FileSystem.SpecialDirectories.AllUsersApplicationData & "\" & AppSettingFile) Then
             AppSettingFile = My.Computer.FileSystem.SpecialDirectories.AllUsersApplicationData & "\" & AppSettingFile
         Else
-            'Laden der Einstellungen (über AppData)
+            'Load the settings (via AppData)
             If IO.File.Exists(My.Computer.FileSystem.SpecialDirectories.CurrentUserApplicationData & "\" & AppSettingFile) Then
                 AppSettingFile = My.Computer.FileSystem.SpecialDirectories.CurrentUserApplicationData & "\" & AppSettingFile
             End If
         End If
 
-        'Befehlszeilenparameter prüfen
+        'Check command-line parameters
         For Each argument In My.Application.CommandLineArgs
             If argument.StartsWith("/SETTINGS|") Then
                 AppSettingFile = argument.Split("|")(1)

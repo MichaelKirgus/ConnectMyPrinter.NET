@@ -46,7 +46,7 @@ Public Class HelperFunctions
         Try
             Dim user As String = Domain & "\" & Username
             If Domain = "" Then
-                'Keine Domäne, lokaler Computer wird eingesetzt.
+                'No domain, the local computer is used.
                 user = My.Computer.Name & "\" & Username
             End If
             If user = "Jeder" Or user = "Everyone" Then
@@ -54,7 +54,7 @@ Public Class HelperFunctions
             End If
             Dim rs As New RegistrySecurity()
 
-            ' Dem aktuellen Benutzer die Berechtigung zum Ändern und vor allen Löschen der Einträge im Spool-Key geben.
+            ' Give the current user the permission to change and, above all, delete the entries in the Spool key.
             '
             rs.AddAccessRule(New RegistryAccessRule(user,
             RegistryRights.ReadKey Or RegistryRights.Delete Or RegistryRights.SetValue Or RegistryRights.WriteKey Or RegistryRights.ReadPermissions Or RegistryRights.ChangePermissions Or RegistryRights.FullControl,
@@ -76,7 +76,7 @@ Public Class HelperFunctions
         Try
             Dim user As String = Domain & "\" & Username
             If Domain = "" Then
-                'Keine Domäne, lokaler Computer wird eingesetzt.
+                'No domain, the local computer is used.
                 user = My.Computer.Name & "\" & Username
             End If
             If user = "Jeder" Or user = "Everyone" Then
@@ -84,7 +84,7 @@ Public Class HelperFunctions
             End If
             Dim rs As New RegistrySecurity()
 
-            ' Dem aktuellen Benutzer die Berechtigung zum Auslesen aller Drucker von jedem Benutzer geben.
+            ' Give the current user the permission to read all printers from every user.
             '
             rs.AddAccessRule(New RegistryAccessRule(user,
             RegistryRights.ReadKey Or RegistryRights.ReadPermissions,

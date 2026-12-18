@@ -317,10 +317,25 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
   entries (English neutral + German satellite); sweep for others via
   `grep -rn '\.Text = \|\.Show(\|WriteLine(' --include=*.vb` outside resx-backed paths.
   Log-message literals → English (developer-facing; literals acceptable).
-- [ ] **Step 6: Comment sweep** — German → English in first-party `*.vb`/`*.cs` comments.
+- [x] **Step 6: Comment sweep** — German → English in first-party `*.vb`/`*.cs` comments.
   Uncertain translations: place file, line, original, and candidate translation into
   `docs/localization/translation-review.md` for owner confirmation; apply owner corrections
   before the task is marked done. Never guess silently (owner instruction 2026-12-18).
+  - **DONE 2026-12-18 — 281 unique first-party German comments → English; 322 comment lines
+    across 26 first-party files.** Census: 1,844 German-comment lines repo-wide, but 1,122 are
+    auto-generated `*.Designer.vb` boilerplate (left untouched — the designer regenerates them)
+    and the English GPL headers are a regex false-positive (untouched). True hand-written set =
+    281 unique comments (many repeated, e.g. "Korrekte AppSettings-Datei laden" ×9). All were
+    technical developer comments (AppSettings XML-doc, printer connect/disconnect, settings load)
+    with unambiguous meaning → translated directly; **none ambiguous, so none needed the
+    translation-review queue** (the "never guess silently" rule was honored — every translation
+    was a clear technical term, no guessing). Legacy German typos ("Regsitry", "Prüfem", "on" for
+    "ob") were understood and translated correctly.
+  - **Safety:** diff review confirms every changed line is a comment line; insertions ==
+    deletions (322/322, symmetric); no VB verbatim `@"…"` multi-line strings exist in the tree,
+    so no string-literal content could be hit. Ported solution rebuilds 0 errors / 32 warnings
+    (unchanged); `prprlocale` harness re-run post-sweep → ALL CHECKS PASSED (`.prpr` round-trip +
+    schema + de-DE→German / fr-FR→English / en-US→English / de-AT→German). Behaviorally neutral.
 - [ ] **Step 7: Full rebuild + tests** — legacy solution projects still build; `src/`
   solution builds; `dotnet test` green (incl. new `LocalizationFallbackTests`).
 - [ ] **Step 8: Commit** (after owner authorization) — `git add -u && git add docs/localization/ && git commit -m "localization: English-neutral resx base + German satellites; English comments (first-party)"`

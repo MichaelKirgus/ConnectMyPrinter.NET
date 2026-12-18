@@ -18,7 +18,7 @@ Public Class Form1
     Public AllowStart As Boolean = True
 
     Public Function LoadSettings(ByVal Filename As String) As AppSettingsClass
-        'Diese Funktion lädt die Einstellungen der Anwendung
+        'This function loads the application settings
 
         Try
             Dim objStreamReader As New StreamReader(Filename)
@@ -34,7 +34,7 @@ Public Class Form1
     End Function
 
     Public Function SaveSettings(ByVal Settingsx As AppSettingsClass, ByVal Filename As String) As Boolean
-        'Diese Funktion speichert die Einstellungen der Anwendung
+        'This function saves the application settings
 
         Try
             Dim XML As New XmlSerializer(Settingsx.GetType)
@@ -51,11 +51,11 @@ Public Class Form1
     Public Sub XLoadSettings(Optional ByVal File As String = "")
         Try
             If File = "" Then
-                'Korrekte AppSettings-Datei laden
+                'Load the correct AppSettings file
                 Dim MUIHelper As New MUISettingsHandler
                 AppSettingFile = MUIHelper.GetAppSettingsFilePath(True)
 
-                'Befehlszeilenparameter prüfen
+                'Check command-line parameters
                 For Each argument In My.Application.CommandLineArgs
                     If argument.StartsWith("/SETTINGS|") Then
                         AppSettingFile = argument.Split("|")(1)
@@ -67,7 +67,7 @@ Public Class Form1
                 AppSettings = LoadSettings(AppSettingFile)
             End If
 
-            'Prüfen, ob Anwender ohne administrative Rechte Konsole öffnen darf:
+            'Check whether users without administrative rights are allowed to open the console:
             Dim HelperFunc As New HelperFunctions
 
             If AppSettings.AllowUserToChangeSettingsOnlyWithElevatedRights Then
