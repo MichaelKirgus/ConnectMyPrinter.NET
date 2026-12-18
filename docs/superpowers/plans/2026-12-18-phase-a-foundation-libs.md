@@ -255,12 +255,12 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 
 **Interfaces:**
 - Consumes: AppSettingsHandler, EnumerationLib, RemoteFileHandler (Task 3).
-- Produces: `ConnectMyPrinterReportingLib` (API-frozen) with NO reference to any WinForms project.
+- Produces: `ConnectMyPrinterReportingLib` with NO references to any WinForms project. API note: the legacy `ConnectMyPrinter.NET.Form1` parameter is replaced by the additive `ILocalPrinterSource` seam (minimal divergence #2 — see steps; owner-review flag).
 
-- [ ] **Step 1: Identify exactly which symbols ReportingLib uses from `ConnectMyPrinter.NET.vbproj`** (grep the legacy sources for types defined in the main app).
-- [ ] **Step 2: Move/copy those symbols into the appropriate ported lib** (pure logic → `ConnectMyPrinterLog` or a new `ConnectMyPrinterCore` lib if needed; keep public API of ReportingLib unchanged).
-- [ ] **Step 3: Create the `.vbproj`, build, frozen-API check, `dotnet test` green.**
-- [ ] **Step 4: Commit** — `git add src/ && git commit -m "port: ReportingLib decoupled from WinForms main app"`
+- [x] **Step 1: Identify exactly which symbols ReportingLib uses from `ConnectMyPrinter.NET.vbproj`** — done 2026-12-18: the coupling is confined to `SavePrinterProfileToReportingPath` + `SavePrinterEnvironmentToCSV` (parameter type `ConnectMyPrinter.NET.Form1` + `MainThread.LoadLocalPrinters()` + `New Form1` / `.AppSettings` fallback). `Form1.LoadLocalPrinters` (Form1.vb:357) is NOT stub-portable: it reads Form1 state (`_Log`, `LocalPrinterDrivers`, `MCultureInf`) and the main app's own `TranslatedStrings` (`GetType(Form1)` resource context). Legacy refs `ConnectMyPrinterRemoteFileHelper` + `MetroFramework` + WinForms: zero usages (census-verified) — not carried over. Only legacy caller: `ConnectMyPrinterTrayApp/Main.vb:420-421`, passing `UseOwnMainThreadInstance:=True, UsePrinterCollection:=True` → the Form1 branches are dead code at runtime.
+- [x] **Step 2: Decouple** — done via MINIMAL DIVERGENCE #2 (interface seam). The plan's "keep public API unchanged" is NOT achievable — the parameter type IS the coupling; owner-review flag. `src/ConnectMyPrinterReportingLib/ReportingLib.vb` is a src-side copy with: (1) new public `ILocalPrinterSource` seam (`LoadLocalPrinters() As List(Of PrinterQueueInfo)`), (2) parameter retyped to the interface, (3) the `New Form1` fallback branch → `NotSupportedException` (caught by the broad catch → Return False — same observable outcome; dead code for the only caller). Everything else byte-identical. Phase C: adopt the seam upstream.
+- [x] **Step 3: Create the `.vbproj`, build, frozen-API check** — done: refs AppSettingsHandler/EnumerationLib/RemoteFileHandler + ConfigurationManager 10.0.16 (Settings.Designer.vb) + My Project designer files linked (legacy ReportingLib.vb excluded from the glob — compiled from the src copy via default glob). Build: 0 errors, 14 faithful BC42016/BC42017 warnings (project); full solution 0 errors / 32 warnings. Frozen-API: 2 exported types (`ReportingLib` + additive `ILocalPrinterSource`), v1.0.0.0. `dotnet test` green deferred to the Windows machine (test-gate ruling). Note: the src-side copy inherits legacy German comments — Task 7 must cover first-party src-side copies, not just linked legacy sources.
+- [ ] **Step 4: Commit** — stage explicitly by path (owner git hygiene).
 
 ---
 

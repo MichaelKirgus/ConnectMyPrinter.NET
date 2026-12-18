@@ -15,6 +15,7 @@
   <Project Path="ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj" />
   <Project Path="ConnectMyPrinterRegistryHandler/ConnectMyPrinterRegistryHandler.vbproj" />
   <Project Path="ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj" />
+  <Project Path="ConnectMyPrinterReportingLib/ConnectMyPrinterReportingLib.vbproj" />
   <Project Path="ConnectMyPrinterSystemRestorePointLib/ConnectMyPrinterSystemRestorePointLib.vbproj" />
   <Project Path="ConnectMyPrinterUserListLib/ConnectMyPrinterUserListLib.vbproj" />
   <Project Path="MetroFramework/MetroFramework.csproj" />

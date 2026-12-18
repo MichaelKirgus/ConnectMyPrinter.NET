@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterReportingLib.
+       MINIMAL DIVERGENCE (Task 5): unlike the other ported projects, this one is
+       NOT link-don't-copy. The legacy project references the WinForms main app
+       (ConnectMyPrinter.NET.vbproj) for Form1.LoadLocalPrinters(); the Phase A
+       port severs that with the ILocalPrinterSource seam (see the copied
+       ReportingLib.vb header for the exact changes). AssemblyName / RootNamespace
+       are frozen (owner contract).
+       Legacy references NOT carried over (unused by the sources, census-verified):
+       ConnectMyPrinterRemoteFileHelper (zero usages), MetroFramework (zero usages),
+       System.Windows.Forms (zero usages). -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterReportingLib</RootNamespace>
+    <AssemblyName>ConnectMyPrinterReportingLib</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10
+         base; the legacy old-style project system included it implicitly) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Legacy graph (Task 5 mapping): the three libs ReportingLib.vb imports -->
+    <ProjectReference Include="../ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Link the legacy My Project designer files; the legacy ReportingLib.vb itself
+         is EXCLUDED (compiled from the src-side seam copy, picked up by the SDK
+         default glob — an explicit Compile item would duplicate it, NETSDK1022). -->
+    <Compile Include="../../ConnectMyPrinterReportingLib/**/*.vb"
+             Exclude="../../ConnectMyPrinterReportingLib/My Project/AssemblyInfo.vb;../../ConnectMyPrinterReportingLib/ReportingLib.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterReportingLib/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterReportingLib.Resources.resources" />
+  </ItemGroup>
+
+</Project>
