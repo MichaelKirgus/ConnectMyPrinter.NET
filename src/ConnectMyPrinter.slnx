@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj" />
+  <Project Path="ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+</Solution>

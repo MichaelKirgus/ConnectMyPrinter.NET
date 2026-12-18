@@ -46,7 +46,7 @@ Failure modes the spec implies that no single task's happy-path test would catch
 
 **Files:**
 - Create: `src/Directory.Build.props`
-- Create: `src/ConnectMyPrinter.sln`
+- Create: `src/ConnectMyPrinter.slnx`
 - Create: `src/ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj`
 - Create: `src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj`
 - Link (read-only, never edit): `ConnectMyPrinterEnumerationLib/**/*.vb` from repo root
@@ -66,11 +66,11 @@ Content pins: `<TargetFramework>net10.0-windows</TargetFramework>`, VB `OptionSt
 
 - [ ] **Step 3: Create `src/ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj`**
 
-SDK-style VB project. Link every `.vb` file under legacy `ConnectMyPrinterEnumerationLib/` EXCEPT `My Project/AssemblyInfo.vb` and `My Project/Settings.settings`-generated design-time junk if it breaks the build. KEEP the `My Project/` designer files and `.resx`/`.xlf` (spec decision: `My.*` call sites are not rewritten). Add `PackageReference` for `System.Management` (version: current stable at implementation time). RootNamespace and AssemblyName identical to legacy: `ConnectMyPrinterEnumerationLib`.
+SDK-style VB project. Link every `.vb` file under legacy `ConnectMyPrinterEnumerationLib/` EXCEPT `My Project/AssemblyInfo.vb` and `My Project/Settings.settings`-generated design-time junk if it breaks the build. KEEP the `My Project/` designer files and `.resx`/`.xlf` (spec decision: `My.*` call sites are not rewritten). Add `PackageReference` for `System.Management` (version: current stable at implementation time). RootNamespace and AssemblyName identical to legacy: `ConnectMyPrinterEnumerationLib`. Desktop flags (execution finding, 2026-12-18): set BOTH `UseWindowsForms` and `UseWPF` — the targeting pack classifies `System.Printing.dll` under Profile="WPF" (`data/FrameworkList.xml`), so WinForms alone leaves `System.Printing` unresolved; both flags pull the umbrella `Microsoft.WindowsDesktop.App` framework. Also match `OptionInfer=On` from the legacy project (implicit For-loop counters; with Infer Off a counter named `index` binds to `System.Index`, BC30110).
 
 - [ ] **Step 4: Build it**
 
-Run: `dotnet build src/ConnectMyPrinter.EnumerationLib/ConnectMyPrinter.EnumerationLib.vbproj`
+Run: `dotnet build src/ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj`
 Expected: BUILD SUCCEEDS on Linux. If `My Project` files break the SDK build, fix by keeping them as `EmbeddedResource`/`Compile` includes per the legacy project's own wiring — do NOT delete My.* call sites.
 
 - [ ] **Step 5: Freeze-API check (Review Focus #5)**
@@ -80,10 +80,10 @@ Expected: every legacy file containing public types is in the new project's comp
 
 - [ ] **Step 6: Create `src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj` + solution**
 
-xUnit C# project referencing `ConnectMyPrinter.EnumerationLib`; add both to `src/ConnectMyPrinter.sln`. One trivial passing test (`Assert.True(true)`) to prove the harness.
+xUnit C# project referencing `ConnectMyPrinterEnumerationLib`; add both to `src/ConnectMyPrinter.slnx`. One trivial passing test (`Assert.True(true)`) to prove the harness.
 
 Run: `dotnet test src/ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj`
-Expected: 1 test passes on Linux.
+Expected (corrected during execution, 2026-12-18): the xUnit harness is proven on Linux via a library-free probe project (1/1 passed). Tests that reference a ported desktop library need the Windows-only `Microsoft.WindowsDesktop.App` runtime — it flows transitively from the library's umbrella framework reference and cannot be stripped (`FrameworkReference Remove`, target-level removal, and a plain `net10.0` TFM were all tried; the last one fails NU1201). So: the Linux gate is `dotnet build`; library-referencing `dotnet test` runs on the owner's Windows machine.
 
 - [ ] **Step 7: Commit** (after owner authorization)
 
@@ -112,7 +112,7 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 
 **Files:**
 - Create: `src/<Name>/<Name>.vbproj` × 9 (exact same pattern as Task 1 Step 3)
-- Modify: `src/ConnectMyPrinter.sln` (add all 9)
+- Modify: `src/ConnectMyPrinter.slnx` (add all 9)
 
 **Interfaces:**
 - Consumes: Task 1 build pattern.
@@ -159,7 +159,7 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 | `ConnectMyPrinterDistributionLib` | AppSettingsHandler, LanguageHelper, RemoteFileHandler | `ConnectMyPrinterDistributionLib/` |
 | `ConnectMyPrinterMigrationHelper` | DriverPackagesLib, EnumerationLib, ForceDeleteManageLib, PrinterManageLib, RemoteFileHandler | `ConnectMyPrinterMigrationHelper/` |
 
-**Files:** Create `src/<Name>/<Name>.vbproj` × 4; modify `src/ConnectMyPrinter.sln`.
+**Files:** Create `src/<Name>/<Name>.vbproj` × 4; modify `src/ConnectMyPrinter.slnx`.
 
 **Interfaces:**
 - Consumes: Tasks 2–3 assemblies.
@@ -262,8 +262,8 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 
 ### Task 8: Whole-branch verification
 
-- [ ] **Step 1: Clean build of the full solution** — `dotnet build src/ConnectMyPrinter.sln -c Release` — Expected: 0 errors, 0 warnings-as-errors violations.
-- [ ] **Step 2: Full test run** — `dotnet test src/ConnectMyPrinter.sln -c Release` — Expected: green on Linux (integration tests skipped); on the owner's Windows box (when available): integration category runs too.
+- [ ] **Step 1: Clean build of the full solution** — `dotnet build src/ConnectMyPrinter.slnx -c Release` — Expected: 0 errors, 0 warnings-as-errors violations.
+- [ ] **Step 2: Full test run** — `dotnet test src/ConnectMyPrinter.slnx -c Release` — Expected: on the owner's Windows box (unit + integration categories); on Linux the gate is the clean build (tests referencing desktop libraries need the Windows-only WindowsDesktop runtime).
 - [ ] **Step 3: Legacy untouched check** — `git status` shows no modifications outside `src/` and `docs/`; `git diff master --stat -- . ':!src' ':!docs'` is empty.
 - [ ] **Step 4: Report to owner** — summary of what was ported, test counts, and what remains for the next plans.
 

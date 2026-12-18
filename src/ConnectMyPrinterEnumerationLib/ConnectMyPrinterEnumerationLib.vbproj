@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project.
+       Sources are LINKED read-only from the repo-root legacy tree (ConnectMyPrinterEnumerationLib/);
+       that tree stays buildable by the legacy solution until Phase C.
+       AssemblyName / RootNamespace are frozen (owner contract: helper + downstream bindings). -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterEnumerationLib</RootNamespace>
+    <AssemblyName>ConnectMyPrinterEnumerationLib</AssemblyName>
+    <!-- Legacy code uses System.Printing (EnumeratePrinters.vb) and the My Project designer
+         uses WinForms. The WindowsDesktop targeting pack classifies System.Printing.dll under
+         Profile="WPF" (data/FrameworkList.xml), so UseWindowsForms ALONE does not provide it.
+         Setting BOTH flags makes the SDK reference the umbrella Microsoft.WindowsDesktop.App
+         framework (whole pack). Do not remove UseWPF without re-checking System.Printing. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WMI (legacy reference: System.Management) -->
+    <PackageReference Include="System.Management" Version="10.0.16" />
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files and any resx/xlf are kept per the
+       spec decision that My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterEnumerationLib/**/*.vb"
+             Exclude="../../ConnectMyPrinterEnumerationLib/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
