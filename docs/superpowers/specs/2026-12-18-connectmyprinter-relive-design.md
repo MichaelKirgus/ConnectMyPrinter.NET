@@ -1,6 +1,6 @@
 # ConnectMyPrinter.NET Revival — Design
 
-Date: 2026-12-18 · Status: DRAFT (pending builder review + owner approval) · Author: agent (Cmp Dev) for Michael Kirgus
+Date: 2026-12-18 · Status: DRAFT v2 (builder-reviewed; pending owner answers to §10 + approval) · Author: agent (Cmp Dev) for Michael Kirgus
 
 ## 1. Intent and why
 
@@ -209,3 +209,41 @@ Remove legacy WinForms solution, MetroFramework, InstallShield projects; documen
   expected; integration tests on a print-server VM are optional.
 - Packaging details: ReadyToRun vs single-file publish, self-contained size budget.
 - WPF-UI version pinning and upgrade policy.
+
+## 10. Open questions (owner input needed)
+
+Raised by builder review; ranked by how much a wrong answer would distort the plan.
+Defaults are the agent's proposal — confirm or override each.
+
+1. **Which auxiliary tools are in Phase A scope?** The parity list (§7) covers the main app,
+   but the repo also ships `CLIHelper`, `ManagerConsole`/`SettingsConsole`/`ManagerCoreConsole`,
+   `OutlookHelper` (used by the main app), `DriverNotifications`, `BackupApp`/`BackupPrinter`.
+   (`MMCSnapIn1` is dead VS template code — not in the solution — and is dropped regardless.)
+   *Which ones do real deployments actually use?*
+   **Default:** port CLI + Outlook + DriverNotifications + Backup; keep the consoles (trivial
+   retargets); drop the snap-in.
+2. **MSI upgrade path:** do existing customers upgrade in place (new WiX package reusing the
+   legacy UpgradeCode) or uninstall-then-install? If in place: must migrate installed
+   `AppSettings.xml`, per-machine registry state (saved printers, tray autostart, spooler-ACL
+   config), and keep `APPSETTINGSFILE=`/`LOGOFILE=` switch semantics identical?
+   **Default:** in-place upgrade, migrate state, identical switches.
+3. **Minimum supported OS:** does the user base still include anything below Windows 10 /
+   Server 2016? (.NET 10 requires Win10+; the legacy app ran on .NET FW 4.8, Win7 SP1+.)
+   **Default:** Win10 1607+ only.
+4. **Code signing:** the repo ships `signtool.exe` and eight `Michael_Kirgus_Anwendungsentwicklung.p12`
+   files — who signs the new MSI/helper EXEs (existing cert offline? Azure Trusted Signing?),
+   and do target fleets enforce WDAC/SmartAppControl blocking unsigned binaries?
+   **Default:** CI builds unsigned artifacts; owner signs releases offline with the existing cert.
+5. **Phase B reach:** workstation-local only, or print-server-side too? (Server-hosted queue
+   remediation is a server-side operation: republishing shares, server driver policy.)
+   **Default:** workstation-local first, with client-side *reporting* of server-hosted
+   connections (WMI shows queue server + driver); server-side tooling as a later phase.
+6. **Helper EXE external consumers:** do customer scripts/GPOs/helpdesk tooling invoke the
+   elevation/ACL/force-delete helpers directly? If yes, names, paths, and install locations are
+   frozen contracts too, and the new MSI must install them at legacy locations during transition.
+   **Default:** assume frozen (cheap insurance for existing helpdesk scripts).
+7. **Test/pilot infrastructure:** is there a Windows print-server VM, a 24H2/WPP-enabled test
+   machine, and named pilot customers — or must the builder stand them up? (The implementing
+   agent runs on Linux and cannot exercise WPF/printer code locally; integration testing needs
+   a Windows box.)
+   **Default:** owner provides/procures a Windows test box; pilot customers TBD.
