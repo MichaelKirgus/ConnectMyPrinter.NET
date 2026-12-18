@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterLanguageHelper.
+       Sources are LINKED read-only from the repo-root legacy tree (ConnectMyPrinterLanguageHelper/);
+       that tree stays buildable by the legacy solution until Phase C.
+       AssemblyName / RootNamespace are frozen (owner contract: helper + downstream bindings). -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterLanguageHelper</RootNamespace>
+    <AssemblyName>ConnectMyPrinterLanguageHelper</AssemblyName>
+    <!-- Legacy project references System.Windows.Forms; sources import/use it. -->
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterLanguageHelper/**/*.vb"
+             Exclude="../../ConnectMyPrinterLanguageHelper/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterLanguageHelper/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterLanguageHelper.Resources.resources" />
+  </ItemGroup>
+
+</Project>

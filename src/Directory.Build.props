@@ -16,5 +16,10 @@
     <OptionStrict>Off</OptionStrict>
     <OptionCompare>Binary</OptionCompare>
     <OptionInfer>On</OptionInfer>
+    <!-- Legacy sources use the deprecated vbNewLine constant (BC40000). It still compiles
+         to "\r\n" exactly as before, so behavior is unchanged; the warnings are pure
+         porting noise that would drown real signals. Clean up vbNewLine usage in a later
+         pass, then remove this NoWarn. SDD ledger 2026-12-18. -->
+    <NoWarn>BC40000</NoWarn>
   </PropertyGroup>
 </Project>

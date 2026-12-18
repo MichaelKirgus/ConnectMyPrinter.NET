@@ -122,8 +122,34 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 - [ ] **Step 2: Build each; fix per the Task 1 Step 4 rule** (never edit linked legacy sources; if a file genuinely cannot compile under `net10.0-windows`, stop and report — do not silently patch).
 - [ ] **Step 3: Frozen-API check per library** (Task 1 Step 5 method).
 - [ ] **Step 4: Behavior-preservation spot check** (Review Focus #3): for `EnumeratePrinters`-style error paths in these libs, confirm the linked sources still contain the legacy `Catch ... Return New List(...)` patterns — i.e. the port added no new throw sites. Grep check, documented in the commit message.
-- [ ] **Step 5: Run the test project** — `dotnet test src/ConnectMyPrinter.Tests` — still green.
-- [ ] **Step 6: Commit** — `git add src/ && git commit -m "port: Tier-1 leaf libraries to .NET 10"`
+- [ ] **Step 5: Test project** — `dotnet test` cannot run on Linux (transitive WindowsDesktop runtime
+  requirement — Task 1 test-gate decision). Linux gate = solution build (green, 0 errors); the xUnit
+  harness itself is proven on Linux (library-free probe, Task 1); library-referencing tests run on the
+  owner's Windows machine.
+- [ ] **Step 6: Commit** — stage files explicitly by path (owner git-hygiene: no blanket adds);
+  commit `port: Tier-1 leaf libraries to .NET 10` with the findings below in the body.
+
+**Pattern findings (Task 2, 2026-12-18) — apply to Tasks 3–4:**
+- **My namespace shim**: SDK-style VB does not synthesize the old project system's `My` namespace.
+  Legacy sources call `My.Computer.Registry` (.Users/.LocalMachine/.CurrentUser), `My.Computer.Name`,
+  `My.Computer.FileSystem.DeleteFile`, `My.Computer.Info.OSFullName`, `My.User.Name`,
+  `My.Application.Info.Version` → add a per-project `src/<Name>/MyShim.vb` with Friend classes
+  reproducing exactly the members used (additive; legacy sources stay read-only; shims must not widen
+  the public API). `My.Resources.<key>` needs no shim — it resolves through the linked
+  `My Project/Resources.Designer.vb` + embedded resx.
+- **resx wiring**: the file is `My Project/Resources.resx` (no "My " prefix); embed with
+  `LogicalName="<RootNamespace>.Resources.resources"` to match the designer's ResourceManager base path.
+- **NETSDK1022**: `MyShim.vb` is picked up by the SDK default glob — do NOT add an explicit
+  `<Compile Include="MyShim.vb" />`.
+- **BC40000 (vbNewLine)**: suppressed via `<NoWarn>BC40000</NoWarn>` in `Directory.Build.props`
+  (behavior identical); remove the NoWarn once vbNewLine usage is cleaned up.
+- **BC42016/BC42017 (late binding)**: faithful OptionStrict-Off artifacts (RegistryKey.GetValue
+  Object→String; late-bound default indexer on `As Array`). .NET 10 behavior verified with a Linux
+  probe (late-bound Array indexer + Object→String()/String conversions all preserved). Warnings stay
+  visible on purpose as review signal — do not suppress.
+- **Per-project packages**: `System.Configuration.ConfigurationManager` 10.0.16 (Settings.Designer.vb —
+  all libs); `System.ServiceProcess.ServiceController` 10.0.16 (ACLHelperLib only). Registry
+  (Microsoft.Win32.Registry) is inbox in net10.0 — no package needed.
 
 ---
 

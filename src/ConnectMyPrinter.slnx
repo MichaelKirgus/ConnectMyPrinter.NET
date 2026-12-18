@@ -1,4 +1,13 @@
 <Solution>
   <Project Path="ConnectMyPrinter.Tests/ConnectMyPrinter.Tests.csproj" />
+  <Project Path="ConnectMyPrinterACLHelperLib/ConnectMyPrinterACLHelperLib.vbproj" />
+  <Project Path="ConnectMyPrinterDriverNotifications/ConnectMyPrinterDriverNotifications.vbproj" />
+  <Project Path="ConnectMyPrinterDriverPackagesLib/ConnectMyPrinterDriverPackagesLib.vbproj" />
+  <Project Path="ConnectMyPrinterElevationLib/ConnectMyPrinterElevationLib.vbproj" />
   <Project Path="ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+  <Project Path="ConnectMyPrinterForceDeleteManageLib/ConnectMyPrinterForceDeleteManageLib.vbproj" />
+  <Project Path="ConnectMyPrinterLanguageHelper/ConnectMyPrinterLanguageHelper.vbproj" />
+  <Project Path="ConnectMyPrinterLog/ConnectMyPrinterLog.vbproj" />
+  <Project Path="ConnectMyPrinterSystemRestorePointLib/ConnectMyPrinterSystemRestorePointLib.vbproj" />
+  <Project Path="ConnectMyPrinterUserListLib/ConnectMyPrinterUserListLib.vbproj" />
 </Solution>
