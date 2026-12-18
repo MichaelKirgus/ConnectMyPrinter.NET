@@ -61,8 +61,10 @@ The audience is still enterprise IT. The relive happens in two phases:
 
 - License GPLv3 (`LICENSE`). Bundled MetroFramework source (Win8-era UI lib, abandoned ~2016)
   is removed with the old UI; the new UI library (WPF-UI) is MIT.
-- Localization: German (primary) + en-US. 134 `.resx` / 13 `.xlf` files exist as translation
-  source material and must be reused, not retranslated.
+- Localization: English-neutral base + German satellite (owner decision 2026-12-18). The
+  134 `.resx` / 13 `.xlf` files are the translation source material: German content moves
+  verbatim into `*.de.resx` satellites, English content becomes the neutral base — reuse,
+  not retranslate. First-party code comments: English.
 - Enterprise reality: offline/air-gapped networks are common. Phase B core scanning must work
   offline; Mopria-certification lookups are optional online enrichment.
 - Interop stack: WMI (`System.Management` NuGet), registry, spooler APIs — Windows-only,
@@ -109,6 +111,13 @@ The audience is still enterprise IT. The relive happens in two phases:
 - Phase B reach: workstation-local only (2026-12-18).
 - Helper EXE names/paths/CLIs: treated as frozen contracts (owner raised no objection to the
   default — insurance for existing helpdesk scripts).
+- **Localization (2026-12-18): English-neutral base.** resx neutral files hold English;
+  German content moves verbatim into `*.de.resx` satellites. German-locale systems get
+  German automatically via standard .NET satellite fallback — no custom detection code.
+  First-party code comments in English. User-visible hardcoded strings (dialog text,
+  restore-point names, console help) are extracted to resx during the migration task.
+  **Any translation the implementer is unsure about goes to the owner for confirmation —
+  never guessed silently** (tracked in `docs/localization/translation-review.md`).
 
 ### Agent calls (flagged for review in builder check / owner approval)
 - **D1. Target .NET 10 LTS (`net10.0-windows`).** Not .NET 8 — it reached end of support
@@ -130,8 +139,12 @@ The audience is still enterprise IT. The relive happens in two phases:
   ReadyToRun is enabled instead.
 - **D7.** `AppSettings.xml` and `.prpr` formats stay byte-compatible (readers/writers); versioned
   migration only if ever needed.
-- **D8.** Localization reuses existing resx/xlf content; WPF localization plumbing is the
-  builder's call.
+- **D8.** Localization: English-neutral resx base + German satellite (owner decision
+  2026-12-18; supersedes the earlier German-base approach). German-locale systems get
+  German via standard satellite fallback; `LanguageHelper` remains as an explicit override.
+  The dormant `TranslatedStrings`/xlf pipeline (2 usages) is consolidated into the standard
+  per-module resx mechanism. WPF plumbing (LocalizationManager + resx-generated XAML
+  dictionaries) is specified in the WPF-app plan.
 - **D9. CI:** GitHub Actions on `windows-latest` for build/test **validation only**; the owner
   builds and publishes release artifacts locally, no code signing (owner decision 2026-12-18).
 
