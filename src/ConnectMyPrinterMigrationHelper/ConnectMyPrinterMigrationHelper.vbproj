@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterMigrationHelper.
+       Sources are LINKED read-only from the repo-root legacy tree; that tree stays
+       buildable by the legacy solution until Phase C. AssemblyName / RootNamespace
+       are frozen (owner contract: helper + downstream bindings).
+       UseWPF (not UseWindowsForms): MigrationHelper.vb uses System.Printing
+       (FrameworkList.xml Profile="WPF") and System.Drawing.Printing.PrintDocument
+       (System.Drawing.Common.dll, Profile="WindowsForms;WPF" — the WPF profile
+       carries it). No WinForms usage in the sources. -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterMigrationHelper</RootNamespace>
+    <AssemblyName>ConnectMyPrinterMigrationHelper</AssemblyName>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Legacy graph (Task 4 mapping) -->
+    <ProjectReference Include="../ConnectMyPrinterDriverPackagesLib/ConnectMyPrinterDriverPackagesLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterEnumerationLib/ConnectMyPrinterEnumerationLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterForceDeleteManageLib/ConnectMyPrinterForceDeleteManageLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterMigrationHelper/**/*.vb"
+             Exclude="../../ConnectMyPrinterMigrationHelper/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- MyShim.vb (SDK-style port shim reproducing the My.* members this project's
+         legacy sources call — the old project system synthesized the My namespace at
+         build time; SDK-style VB does not) is compiled via the SDK default glob. -->
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterMigrationHelper/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterMigrationHelper.Resources.resources" />
+  </ItemGroup>
+
+</Project>

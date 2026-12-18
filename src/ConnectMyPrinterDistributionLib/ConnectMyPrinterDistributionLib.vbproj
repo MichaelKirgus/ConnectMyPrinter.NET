@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterDistributionLib.
+       Sources are LINKED read-only from the repo-root legacy tree; that tree stays
+       buildable by the legacy solution until Phase C. AssemblyName / RootNamespace
+       are frozen (owner contract: helper + downstream bindings).
+       TWO resource pipelines (legacy wiring preserved):
+         - My Project/Resources.resx (+ en-US satellite) — My.Resources designer
+         - TranslatedStrings.resx (+ en-US satellite) — TranslatedStrings.Designer.vb
+           (Friend class; ResourceManager "ConnectMyPrinterDistributionLib.TranslatedStrings")
+       The en-US satellites are the real translation payload; the base (neutral) resx
+       carries the German source strings. Task 7 (localization migration) flips this
+       to English-neutral base + German satellites per the owner decision.
+       MultilingualResources/*.xlf stays UNWIRED (exchange-only per plan). -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterDistributionLib</RootNamespace>
+    <AssemblyName>ConnectMyPrinterDistributionLib</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Legacy graph (Task 4 mapping) -->
+    <ProjectReference Include="../ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterLanguageHelper/ConnectMyPrinterLanguageHelper.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterRemoteFileHandler/ConnectMyPrinterRemoteFileHandler.vbproj" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterDistributionLib/**/*.vb"
+             Exclude="../../ConnectMyPrinterDistributionLib/My Project/AssemblyInfo.vb;../../ConnectMyPrinterDistributionLib/DistributionHelper.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- MINIMAL DIVERGENCE (Task 4, 2026-12-18): legacy DistributionHelper.vb declares
+         `Dim spliarr As Array` and calls List(Of String).AddRange(spliarr). The legacy
+         native VB compiler (Option Strict Off) allowed that Array -> IEnumerable(Of
+         String) narrowing; the Roslyn VB compiler rejects it (BC30519) and has no compat
+         switch. The file is therefore compiled from a src-side copy with the single
+         declaration changed to String() (Split returns String() either way — runtime
+         behavior identical). Tracked for Phase C: apply the same one-line fix upstream. -->
+    <!-- The src-side copy is picked up by the SDK default glob (no explicit Compile
+         item — that would be a duplicate, NETSDK1022). -->
+    <!-- MyShim.vb (SDK-style port shim reproducing the My.* members this project's
+         legacy sources call — My.Computer.Network.Ping) is compiled via the SDK
+         default glob. -->
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources").
+         Satellites: no LogicalName — the SDK derives "<RootNamespace>.<file>.<culture>
+         .resources" from the filename, exactly what the ResourceManager probes. -->
+    <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterDistributionLib.Resources.resources" />
+    <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/My Project/Resources.en-US.resx" />
+    <!-- TranslatedStrings pipeline (same satellite mechanism) -->
+    <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/TranslatedStrings.resx"
+                      LogicalName="ConnectMyPrinterDistributionLib.TranslatedStrings.resources" />
+    <EmbeddedResource Include="../../ConnectMyPrinterDistributionLib/TranslatedStrings.en-US.resx" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Port of the legacy .NET Framework 4.8 project ConnectMyPrinterForceDeleteLib.
+       Sources are LINKED read-only from the repo-root legacy tree; that tree stays
+       buildable by the legacy solution until Phase C. AssemblyName / RootNamespace
+       are frozen (owner contract: helper + downstream bindings).
+       No My.* usage in DeleteClass.vb (census-verified) -> no shim needed. -->
+  <PropertyGroup>
+    <RootNamespace>ConnectMyPrinterForceDeleteLib</RootNamespace>
+    <AssemblyName>ConnectMyPrinterForceDeleteLib</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- My Project/Settings.Designer.vb uses System.Configuration (not in the .NET 10 base) -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Legacy graph (Task 4 mapping) -->
+    <ProjectReference Include="../ConnectMyPrinterAppSettingsHandler/ConnectMyPrinterAppSettingsHandler.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterForceDeleteManageLib/ConnectMyPrinterForceDeleteManageLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterPrinterManageLib/ConnectMyPrinterPrinterManageLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterSystemRestorePointLib/ConnectMyPrinterSystemRestorePointLib.vbproj" />
+    <ProjectReference Include="../ConnectMyPrinterUserListLib/ConnectMyPrinterUserListLib.vbproj" />
+  </ItemGroup>
+
+  <!-- Link every legacy source file; only AssemblyInfo.vb is excluded (the SDK generates
+       assembly attributes). My Project designer files are kept per the spec decision that
+       My.* call sites are not rewritten. -->
+  <ItemGroup>
+    <Compile Include="../../ConnectMyPrinterForceDeleteLib/**/*.vb"
+             Exclude="../../ConnectMyPrinterForceDeleteLib/My Project/AssemblyInfo.vb"
+             Link="legacy/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- My Project designer resources; LogicalName matches the ResourceManager base path
+         baked into My Project/Resources.Designer.vb ("<RootNamespace>.Resources") -->
+    <EmbeddedResource Include="../../ConnectMyPrinterForceDeleteLib/My Project/Resources.resx"
+                      LogicalName="ConnectMyPrinterForceDeleteLib.Resources.resources" />
+  </ItemGroup>
+
+</Project>

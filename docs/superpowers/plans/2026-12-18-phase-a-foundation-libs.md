@@ -215,10 +215,33 @@ Libraries with no intra-solution dependencies (from the legacy ProjectReference 
 - Consumes: Tasks 2–3 assemblies.
 - Produces: the 4 assemblies, API-frozen.
 
-- [ ] **Step 1: Create the 4 `.vbproj` files** with the dependency mapping above (legacy `ProjectReference` paths → new `src/` projects).
-- [ ] **Step 2: Build; fix per Task 1 rule. `DistributionLib` carries `TranslatedStrings.resx` + `.xlf` — wire as EmbeddedResource per legacy wiring.**
-- [ ] **Step 3: Frozen-API check per library; full `dotnet test` green.**
-- [ ] **Step 4: Commit** — `git add src/ && git commit -m "port: Tier-3 libs (ForceDelete, Registry, Distribution, Migration)"`
+- [x] **Step 1: Create the 4 `.vbproj` files** — done 2026-12-18 (dependency mapping as above; ForceDeleteLib needs no shim — zero My.* census-verified).
+- [x] **Step 2: Build** — done; full solution 0 errors / 31 warnings (all faithful BC42016/BC42017; new: RegistryHandler.vb(24,35)). `DistributionLib` resource wiring: BOTH pipelines preserved — `My Project/Resources.resx` (+ en-US satellite) and `TranslatedStrings.resx` (+ en-US satellite, LogicalName `ConnectMyPrinterDistributionLib.TranslatedStrings.resources`); `.xlf` left UNWIRED (exchange-only, Task 7). One minimal source divergence was required — see findings.
+- [x] **Step 3: Frozen-API check** — done: 4/4 PASS (ForceDeleteLib 1 type; RegistryHandler 1; DistributionLib 1 exported — `TranslatedStrings` is Friend/internal, correctly not exported; MigrationHelper 1; names frozen v1.0.0.0). `dotnet test` green deferred to the Windows machine (test-gate ruling).
+- [ ] **Step 4: Commit** — stage explicitly by path (owner git hygiene).
+
+**Pattern findings (Task 4, 2026-12-18) — apply to Tasks 5–7:**
+- **MINIMAL DIVERGENCE precedent (first one)**: legacy `DistributionHelper.vb` declares
+  `Dim spliarr As Array` then calls `List(Of String).AddRange(spliarr)`. The native v4.8
+  compiler allowed that Option-Strict-Off narrowing; Roslyn VB rejects it (BC30519) with no
+  compat switch. Fix: compile from a src-side copy with the single declaration changed to
+  `String()` (Split returns String() anyway — runtime-identical); legacy glob excludes the
+  original. Apply the same one-line fix upstream in Phase C. If further Roslyn-vs-native
+  divergences appear, this copy-and-minimally-edit + document pattern is the ruling.
+- **`DeleteDirectoryOption` has no `ThrowIfDirectoryNotEmpty` member** in .NET 10
+  Microsoft.VisualBasic.FileIO — shims must compare against `DeleteAllContents` (the value
+  legacy call sites actually use) instead.
+- **New shim surfaces**: `Registry.Users` → `Microsoft.Win32.Registry.Users` (base property —
+  no OpenBaseKey needed); `Network.Ping(host, timeoutMillis)` → `System.Net.NetworkInformation.Ping`
+  (Success → True; timeouts/unreachable → False; DNS failures propagate, as legacy);
+  `FileSystem.DeleteFile(path, uiOption, recycleOption)` + `DeleteDirectory(path, dirOption,
+  recycleOption)` (3-arg FileIO-enum overloads; DeletePermanently → plain delete).
+- **UseWPF alone covers System.Drawing.Printing too**: `System.Drawing.Common.dll` carries
+  `Profile="WindowsForms;WPF"` (FrameworkList.xml) — MigrationHelper's PrintDocument needs no
+  UseWindowsForms.
+- **Satellite resx wiring**: no LogicalName on satellites — the SDK derives
+  `<RootNamespace>.<file>.<culture>.resources` from the filename, exactly what the
+  ResourceManager probes (legacy-identical).
 
 ---
 
